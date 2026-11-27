@@ -25,6 +25,9 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     {brand.prelaunch && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={interVar} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">
@@ -51,9 +54,27 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         </nav>
       </div>
     </header>
+    <script is:inline>
+      // the sticky header's height, for anything that sticks below it (the homepage scene)
+      (() => {
+        const h = document.querySelector('.site-header');
+        const set = () =>
+          document.documentElement.style.setProperty('--header-h', h.offsetHeight + 'px');
+        set();
+        new ResizeObserver(set).observe(h);
+      })();
+    </script>
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <div class="depth label" aria-hidden="true">
+      <span class="depth-scale">
+        <span class="depth-fill"></span>
+      </span>
+      <span class="depth-read">
+        <span class="depth-value">0.0</span> m
+      </span>
+    </div>
     <footer class="site-footer">
       <div class="wrap bar">
         <span>
@@ -65,7 +86,93 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   </body>
 </html>
 
+<script>
+  // sections rise into view once; the hero has its own scroll story
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets = document.querySelectorAll<HTMLElement>('main > section:not(.hero) > .wrap');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    targets.forEach((t) => {
+      t.classList.add('reveal');
+      io.observe(t);
+    });
+  }
+
+  // the depth gauge: the page is a dive, 0 m at the top, MAX_DEPTH at the bottom
+  const MAX_DEPTH = 45;
+  const value = document.querySelector<HTMLElement>('.depth-value')!;
+  const fill = document.querySelector<HTMLElement>('.depth-fill')!;
+  const gauge = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const f = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    value.textContent = (f * MAX_DEPTH).toFixed(1);
+    fill.style.transform = `scaleY(${f})`;
+  };
+  gauge();
+  addEventListener('scroll', gauge, { passive: true });
+  addEventListener('resize', gauge);
+</script>
+
+<style is:global>
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .reveal.in {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+
 <style>
+  .depth {
+    position: fixed;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    z-index: 4;
+    pointer-events: none;
+    font-size: 0.7rem;
+  }
+  .depth-scale {
+    position: relative;
+    width: 1px;
+    height: 9rem;
+    background: var(--line);
+  }
+  .depth-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--signal);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  .depth-read {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 64rem) {
+    .depth {
+      display: flex;
+    }
+  }
   .draft-bar {
     background: var(--signal);
     color: #0c0e0f;
@@ -75,7 +182,13 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     padding: 0.35rem var(--gutter);
   }
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     border-bottom: 1px solid var(--line);
+    background: rgb(12 14 15 / 0.72);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
   }
   .bar {
     display: flex;

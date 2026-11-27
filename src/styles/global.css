@@ -123,16 +123,24 @@ section:first-child {
   border-top: 0;
 }
 
+/* hairline cells; an incomplete last row leaves no filled gap */
 .grid {
   display: grid;
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+.grid.three {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
 }
 .grid > * {
-  background: var(--bg);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   padding: 1.5rem;
+  transition: background-color 0.3s ease;
+}
+.grid > *:hover {
+  background: var(--surface);
 }
 .grid h3 {
   font-size: var(--step-0);
