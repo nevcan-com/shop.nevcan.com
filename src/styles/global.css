@@ -15,17 +15,19 @@
 }
 
 /*
- * Tokens. Graphite and bone, like anodized metal and webbing; one signal color, used only for
- * small marks (status, focus), the way a technical diver uses one bright bolt snap.
+ * Tokens. Abyss navy and off-white; one signal red, the red of the diver-down flag, used only
+ * for small marks (status, focus, the tracer yarn, the logo dot): never more than a touch.
  */
 :root {
-  --bg: #0c0e0f;
-  --surface: #14171a;
-  --line: #262b30;
-  --ink: #ecebe6;
-  --ink-muted: #a3a8ab;
-  --ink-faint: #6b7175;
-  --signal: #ff6a2b;
+  --bg: #0a1626;
+  --surface: #0f1e33;
+  --line: #1f3048;
+  --ink: #eef0ee;
+  --ink-muted: #a6b0bc;
+  --ink-faint: #6b7787;
+  --signal: #d7322b;
+  /* the signal as text: lighter, 5.1:1 on --bg */
+  --signal-text: #ef5146;
 
   --font-text: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;

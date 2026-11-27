@@ -2,7 +2,7 @@
 import '@/styles/global.css';
 import interVar from '@/assets/fonts/inter-var.woff2?url';
 import { brand, nav } from '@/data/brand';
-// the Nev logo, unaltered (same file as dive.nevcan.com)
+// the Nev logo; on shop its dot is the signal red (Nev, 27 November 2026), otherwise as on dive
 import NevLogo from '@/assets/brand/nev.svg';
 
 interface Props {
@@ -21,7 +21,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0c0e0f" />
+    <meta name="theme-color" content="#0a1626" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {brand.prelaunch && <meta name="robots" content="noindex, nofollow" />}
@@ -181,7 +181,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     top: 0;
     z-index: 5;
     border-bottom: 1px solid var(--line);
-    background: rgb(12 14 15 / 0.72);
+    background: rgb(10 22 38 / 0.72);
     backdrop-filter: blur(14px) saturate(1.2);
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
   }
@@ -209,7 +209,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     font-size: 0.7rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--signal);
+    color: var(--signal-text);
   }
   nav ul {
     display: flex;

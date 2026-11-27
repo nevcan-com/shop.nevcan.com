@@ -71,10 +71,10 @@ const RADIAL = 6;
 const NET_RADIUS = 0.0055;
 const WEB_RADIUS = 0.0094;
 const WEB_WIDTH = 0.19;
-const BG = new Color('#0b0e10');
+const BG = new Color('#0a1626');
 const NET_COLOR = new Color('#4f7d6f');
-const WEB_COLOR = new Color('#2a2d31');
-const TRACER = new Color('#ff6a2b');
+const WEB_COLOR = new Color('#262b33');
+const TRACER = new Color('#d7322b');
 
 function rng(seed: number) {
   return () => {
@@ -561,7 +561,7 @@ export function createNetScene(
   key.position.set(2.5, 5, 4);
   const rim = new DirectionalLight('#8fd3ff', 2.6);
   rim.position.set(-4, 2.5, -3);
-  scene.add(key, rim, new HemisphereLight('#7fa7b5', '#0b0e10', 0.35));
+  scene.add(key, rim, new HemisphereLight('#7fa7b5', '#0a1626', 0.35));
 
   const camera = new PerspectiveCamera(30, 1, 0.1, 40);
   camera.position.set(0, 0.2, 6.2);
