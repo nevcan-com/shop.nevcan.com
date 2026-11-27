@@ -5,7 +5,6 @@ import Status from '@/components/Status.astro';
 const groups = [
   {
     name: 'Footwear',
-    priority: true,
     items: [
       'Premium wet boots',
       'Technical wet boots',
@@ -16,7 +15,6 @@ const groups = [
   },
   {
     name: 'Backplate and harness',
-    priority: true,
     items: [
       'Carbon fiber backplate',
       'Aluminum backplate',
@@ -61,15 +59,15 @@ const groups = [
 
 <BaseLayout
   title="Products"
-  description="The product groups in development: footwear, backplates and harnesses, technical accessories, bags and pockets."
+  description="Our equipment: footwear, backplates and harnesses, technical accessories, bags and pockets."
 >
   <section>
     <div class="wrap prose">
-      <Status text="Nothing is for sale yet" />
+      <Status text="Private production only" />
       <h1>Products</h1>
       <p class="muted">
-        These are the product groups we are working on. None of them is for sale yet: each one is
-        designed, prototyped and tested in real diving before it is offered.
+        Our equipment, in five groups. Everything is made in small, private runs and is not for
+        sale.
       </p>
     </div>
   </section>
@@ -77,9 +75,9 @@ const groups = [
   <section>
     <div class="wrap">
       <div class="grid">
-        {groups.map((g) => (
+        {groups.map((g, i) => (
           <div>
-            <p class="label">{g.priority ? 'Priority' : 'Exploring'}</p>
+            <p class="label">0{i + 1}</p>
             <h3>{g.name}</h3>
             <ul class="plain">
               {g.items.map((item) => (
@@ -89,32 +87,6 @@ const groups = [
           </div>
         ))}
       </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap prose">
-      <p class="label">The first product</p>
-      <h2>Choosing where to start</h2>
-      <p>Three candidates, each for a different reason:</p>
-      <ul class="plain">
-        <li>
-          <strong>Wet and drysuit boots:</strong> the most room to make something of our own: foot
-          anatomy, the sole, comfort and the quality of the materials.
-        </li>
-        <li>
-          <strong>Carbon fiber backplate:</strong> simple geometry, strong visual character, and
-          colored composite options.
-        </li>
-        <li>
-          <strong>Ghost-net harness:</strong> the clearest link between the equipment and the sea it
-          is used in.
-        </li>
-      </ul>
-      <p class="muted">
-        Boots lead for now: a truly comfortable boot built for technical diving is rarer than
-        another backplate.
-      </p>
     </div>
   </section>
 </BaseLayout>
