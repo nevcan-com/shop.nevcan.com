@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Status from '@/components/Status.astro';
+import SceneHero from '@/components/SceneHero.astro';
 
 const steps = [
   ['Collection', 'Recovering ghost nets through diving and marine conservation projects.'],
@@ -16,17 +17,26 @@ const steps = [
   title="Ghost nets"
   description="Our goal: turning recovered ghost nets into material for diving equipment, and what that takes."
 >
-  <section>
-    <div class="wrap prose">
+  <SceneHero mode="story" id="story">
+    <div class="cap">
       <Status text="A goal, not yet a product" />
       <h1>Ghost nets</h1>
-      <p class="muted">
-        Lost and abandoned fishing nets keep catching long after they are gone from the boat. We
-        want to turn recovered nets into material for diving equipment, so the gear divers carry
-        comes from what divers take out of the sea.
+      <p class="lead prose">
+        Lost and abandoned fishing nets keep catching long after they are gone from the boat.
       </p>
     </div>
-  </section>
+    <div class="cap">
+      <p class="label">Sorted by polymer</p>
+      <p class="big">Every net is made of something: PA6, PA66 or PE. Sorted, it can be remade.</p>
+    </div>
+    <div class="cap">
+      <p class="label">Our goal</p>
+      <p class="big">From a lost net to the harness on a diver's back.</p>
+      <p class="muted prose">
+        We want the gear divers carry to come from what divers take out of the sea.
+      </p>
+    </div>
+  </SceneHero>
 
   <section>
     <div class="wrap">

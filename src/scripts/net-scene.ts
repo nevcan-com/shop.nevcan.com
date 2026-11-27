@@ -8,7 +8,8 @@
  * the vertex shader blends them, so a frame costs no CPU work. Materials are physically based,
  * lit by a room environment, ACES tone mapped.
  *
- * Loaded only by src/pages/index.astro, only where WebGL2 exists and data saving is off.
+ * story: false shows the finished harness only (the homepage); true runs the scroll story.
+ * Loaded by src/components/SceneHero.astro, only where WebGL2 exists and data saving is off.
  */
 import {
   ACESFilmicToneMapping,
@@ -540,7 +541,7 @@ function buildSnow(): { points: Points; material: ShaderMaterial } {
 
 export function createNetScene(
   canvas: HTMLCanvasElement,
-  { animate }: { animate: boolean },
+  { animate, story }: { animate: boolean; story: boolean },
 ): NetScene {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(BG, 0);
@@ -567,7 +568,7 @@ export function createNetScene(
 
   const uniforms: Shader['uniforms'] = {
     uTime: { value: 0 },
-    uProgress: { value: animate ? 0 : 1 },
+    uProgress: { value: story ? 0 : 1 },
     uNet: { value: NET_COLOR },
     uWeb: { value: WEB_COLOR },
     uTracer: { value: TRACER },
@@ -627,7 +628,7 @@ export function createNetScene(
   const snow = buildSnow();
   scene.add(snow.points);
 
-  let target = animate ? 0 : 1;
+  let target = story ? 0 : 1;
   let current = target;
   let time = 0;
   let last = performance.now();
@@ -723,7 +724,7 @@ export function createNetScene(
 
   return {
     setProgress(p) {
-      if (!animate) return;
+      if (!story) return;
       target = Math.min(1, Math.max(0, p));
       start();
     },

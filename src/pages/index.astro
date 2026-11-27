@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import SceneHero from '@/components/SceneHero.astro';
 import Status from '@/components/Status.astro';
 import { brand } from '@/data/brand';
 
@@ -11,41 +12,27 @@ const values = [
   ['Sustainability', 'Recycled materials and marine conservation projects.'],
   ['Exclusivity', 'Few products, made well, in small runs.'],
 ];
+
+/* the integrated approach: one team from the sea to the equipment and back to the sea */
+const loop = [
+  ['Protect', 'We run the projects that recover lost nets from the sea.'],
+  ['Transform', 'We sort the nets by polymer and turn them into material with our partners.'],
+  ['Design', 'We design and engineer the equipment, and control its quality ourselves.'],
+  ['Dive', 'We dive with it first. What we learn goes into the next one.'],
+];
 ---
 
 <BaseLayout description="A small, independent, engineering-led brand developing premium technical diving equipment.">
-  <section class="hero" id="hero">
-    <div class="hero-track">
-      <div class="hero-stage">
-        <canvas class="hero-canvas" aria-hidden="true"></canvas>
-        <div class="hero-shade" aria-hidden="true"></div>
-        <div class="wrap hero-copy">
-          <div class="cap">
-            <Status text={brand.status} />
-            <h1>{brand.tagline}.</h1>
-            <p class="lead prose">
-              A small, independent, engineering-led brand. We make few products, and we make them
-              well: real solutions for real dives, not copies of what already exists.
-            </p>
-          </div>
-          <div class="cap">
-            <p class="label">Ghost nets</p>
-            <p class="big">Lost nets keep catching long after they are gone.</p>
-          </div>
-          <div class="cap">
-            <p class="label">Our goal · in development</p>
-            <p class="big">We want to turn them into equipment divers can trust.</p>
-            <p>
-              <a href="/ghost-nets">How we plan to do it</a>
-            </p>
-          </div>
-        </div>
-        <p class="scroll-hint label" aria-hidden="true">
-          Scroll
-        </p>
-      </div>
+  <SceneHero mode="product" id="hero">
+    <div class="cap">
+      <Status text={brand.status} />
+      <h1>{brand.tagline}.</h1>
+      <p class="lead prose">
+        A small, independent, engineering-led brand. We make few products, and we make them well:
+        real solutions for real dives, not copies of what already exists.
+      </p>
     </div>
-  </section>
+  </SceneHero>
 
   <section>
     <div class="wrap">
@@ -59,6 +46,65 @@ const values = [
             <p>{text}</p>
           </div>
         ))}
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="label">From the sea, back to the sea</p>
+      <h2>One team, the whole loop</h2>
+      <div class="loop">
+        <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="80" class="ring-track"></circle>
+          <circle cx="100" cy="100" r="80" class="ring-run"></circle>
+          {loop.map(([title], i) => {
+            const a = (i / loop.length) * Math.PI * 2 - Math.PI / 2;
+            const x = 100 + 80 * Math.cos(a);
+            const y = 100 + 80 * Math.sin(a);
+            // labels sit outside the ring: above, right, below, left
+            const lx = 100 + 98 * Math.cos(a);
+            const ly = 100 + 98 * Math.sin(a) + 3;
+            const anchor =
+              Math.abs(Math.cos(a)) < 0.1 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end';
+            return (
+              <g>
+                <circle cx={x} cy={y} r="4" class="ring-node" />
+                <text x={lx} y={ly} text-anchor={anchor} class="ring-label">
+                  {title}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+        <ol class="loop-steps">
+          {loop.map(([title, text], i) => (
+            <li>
+              <span class="label">0{i + 1}</span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div>
+        <p class="label">Ghost nets</p>
+        <h2>From lost nets to working gear</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Lost fishing nets keep catching long after they are abandoned. Our goal is to turn
+          recovered nets into material for harnesses, bags and pockets. It is a goal, and we will
+          share the work as it happens.
+        </p>
+        <p>
+          <a href="/ghost-nets">See how a net becomes a harness</a>
+        </p>
       </div>
     </div>
   </section>
@@ -81,198 +127,87 @@ const values = [
       </div>
     </div>
   </section>
-
-  <section>
-    <div class="wrap split">
-      <div>
-        <p class="label">Ghost nets</p>
-        <h2>From lost nets to working gear</h2>
-      </div>
-      <div class="prose">
-        <p>
-          Lost fishing nets keep catching long after they are abandoned. Our goal is to turn
-          recovered nets into material for harnesses, bags and pockets. It is a goal, and we will
-          share the work as it happens.
-        </p>
-        <p>
-          <a href="/ghost-nets">How we plan to do it</a>
-        </p>
-      </div>
-    </div>
-  </section>
 </BaseLayout>
 
-<script>
-  import type { NetScene } from '@/scripts/net-scene';
-
-  const hero = document.getElementById('hero')!;
-  const stage = hero.querySelector<HTMLElement>('.hero-stage')!;
-  const canvas = hero.querySelector<HTMLCanvasElement>('.hero-canvas')!;
-  const caps = [...hero.querySelectorAll<HTMLElement>('.cap')];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-  const webgl = !!document.createElement('canvas').getContext('webgl2');
-
-  // reduced motion: no scroll-driven story; the captions stack and the band is shown still
-  const scrolly = !reduce;
-  if (scrolly) hero.classList.add('scrolly');
-
-  // each caption: fade in over [a, b], hold, fade out over [c, d] (scroll progress 0–1)
-  const ranges = [
-    [-1, 0, 0.2, 0.3],
-    [0.32, 0.4, 0.58, 0.66],
-    [0.7, 0.8, 2, 3],
-  ];
-  let progress = scrolly ? 0 : 1;
-  let scene: NetScene | null = null;
-
-  function update() {
-    if (!scrolly) return;
-    // 0 when the stage first sticks under the header, 1 when the track is about to leave
-    const r = hero.getBoundingClientRect();
-    const stickTop = parseFloat(getComputedStyle(stage).top) || 0;
-    progress = Math.min(1, Math.max(0, (stickTop - r.top) / (r.height - stage.offsetHeight)));
-    caps.forEach((cap, i) => {
-      const [a, b, c, d] = ranges[i];
-      const o =
-        progress < b ? (progress - a) / (b - a) : progress > c ? 1 - (progress - c) / (d - c) : 1;
-      const v = Math.min(1, Math.max(0, o));
-      cap.style.opacity = String(v);
-      cap.style.transform = `translateY(${(1 - v) * 18}px)`;
-      cap.style.visibility = v < 0.01 ? 'hidden' : 'visible';
-    });
-    hero.style.setProperty('--p', progress.toFixed(3));
-    scene?.setProgress(progress);
-  }
-
-  if (webgl && !saveData) {
-    import('@/scripts/net-scene').then(({ createNetScene }) => {
-      scene = createNetScene(canvas, { animate: !reduce });
-      scene.setProgress(progress);
-      hero.classList.add('gl');
-    });
-  }
-
-  update();
-  addEventListener('scroll', update, { passive: true });
-  addEventListener('resize', update);
-</script>
-
 <style>
-  .hero {
-    padding: 0;
-    border-top: 0;
-  }
-  .hero-stage {
-    position: relative;
-    min-height: min(100svh, 56rem);
-    display: flex;
-    align-items: flex-end;
-    overflow: hidden;
-    /* light from the surface, and a faint drafting grid */
-    background:
-      radial-gradient(ellipse 80% 60% at 50% -10%, rgb(70 115 125 / 0.28), transparent 70%),
-      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 64px 64px,
-      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 64px 64px,
-      var(--bg);
-    background-blend-mode: normal;
-  }
-  .hero-stage::before {
-    /* fades the grid out toward the edges */
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at 50% 45%, transparent 30%, var(--bg) 85%);
-    pointer-events: none;
-  }
-  .hero-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    opacity: 0;
-    transition: opacity 1.2s ease;
-  }
-  .hero.gl .hero-canvas {
-    opacity: 1;
-  }
-  .hero-shade {
-    position: absolute;
-    inset: auto 0 0;
-    height: 55%;
-    background: linear-gradient(transparent, rgb(12 14 15 / 0.85));
-    pointer-events: none;
-  }
-  @media (max-width: 48rem) {
-    /* on phones the copy sits over the scene: darker, taller shade */
-    .hero-shade {
-      height: 65%;
-      background: linear-gradient(transparent, rgb(12 14 15 / 0.9) 45%);
-    }
-  }
-  .hero-copy {
-    position: relative;
-    padding-block: 6rem 4rem;
-    display: grid;
-    gap: 3rem;
-  }
-  .hero h1 {
-    margin-top: 1.5rem;
-    max-width: 16ch;
-  }
-  .big {
-    font-size: var(--step-2);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    max-width: 20ch;
-    margin: 0.5rem 0 1rem;
-    text-wrap: balance;
-  }
-  .scroll-hint {
-    display: none;
-  }
-
-  /* the scroll story: the stage sticks while the track scrolls past it */
-  .hero.scrolly .hero-track {
-    height: 320vh;
-  }
-  .hero.scrolly .hero-stage {
-    position: sticky;
-    /* --header-h: set by BaseLayout */
-    top: var(--header-h, 0px);
-    height: calc(100svh - var(--header-h, 0px));
-    min-height: 0;
-  }
-  .hero.scrolly .hero-copy {
-    display: block;
-    width: min(100% - 2 * var(--gutter), var(--wide));
-    min-height: 22rem;
-  }
-  .hero.scrolly .cap {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 4rem;
-    will-change: opacity, transform;
-  }
-  .hero.scrolly .scroll-hint {
-    display: block;
-    position: absolute;
-    right: var(--gutter);
-    bottom: 1.5rem;
-    margin: 0;
-    opacity: calc(1 - var(--p, 0) * 8);
-  }
-  .lead {
-    font-size: var(--step-1);
-    color: var(--ink-muted);
-    line-height: 1.5;
-  }
   .split {
     display: grid;
     gap: 1rem 4rem;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+
+  .loop {
+    display: grid;
+    gap: 2rem 4rem;
+    align-items: center;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    margin-top: 1rem;
+  }
+  .ring {
+    width: min(100%, 22rem);
+    justify-self: center;
+    overflow: visible;
+  }
+  .ring-track {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .ring-run {
+    /* one signal arc that keeps going round: the loop never stops */
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 60 443;
+    transform-origin: 100px 100px;
+    animation: run 9s linear infinite;
+  }
+  .ring-label {
+    font-family: var(--font-mono);
+    font-size: 7px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    fill: var(--ink-muted);
+  }
+  .ring-node {
+    fill: var(--bg);
+    stroke: var(--ink-muted);
+    stroke-width: 1;
+  }
+  @keyframes run {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ring-run {
+      animation: none;
+    }
+  }
+  .loop-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .loop-steps li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    column-gap: 1rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .loop-steps .label {
+    grid-row: span 2;
+    padding-top: 0.2rem;
+  }
+  .loop-steps h3 {
+    font-size: var(--step-0);
+    margin-bottom: 0.25em;
+  }
+  .loop-steps p {
+    margin: 0;
+    color: var(--ink-muted);
   }
 </style>
