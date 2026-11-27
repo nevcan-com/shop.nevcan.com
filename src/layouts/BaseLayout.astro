@@ -81,7 +81,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <footer class="site-footer">
       <div class="wrap bar">
         <span>
-          © {brand.year} {brand.name}
+          © {brand.year} {brand.name} · <span class="motto">{brand.motto}.</span>
         </span>
         <span class="label">{brand.status}</span>
       </div>
@@ -235,6 +235,9 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   }
   main:focus {
     outline: none;
+  }
+  .motto {
+    color: var(--ink-muted);
   }
   .site-footer {
     border-top: 1px solid var(--line);

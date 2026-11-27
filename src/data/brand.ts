@@ -6,6 +6,8 @@ export const brand = {
   /** working name, not decided */
   name: 'SU6',
   tagline: 'Premium technical diving equipment',
+  /** the brand's motto (Nev, 27 November 2026) */
+  motto: 'From the sea, back to the sea',
   status: 'In development. Sales have not started.',
   /** Nev's hello@ alias (nev-docs/docs/identity.md) */
   email: 'hello@nevcan.com' as string | null,
