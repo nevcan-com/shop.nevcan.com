@@ -33,9 +33,6 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <a class="skip-link" href="#main">
       Skip to content
     </a>
-    {brand.prelaunch && (
-      <div class="draft-bar">Draft for review. Working name, not public yet.</div>
-    )}
     <header class="site-header">
       <div class="wrap bar">
         <a class="logo" href="/" aria-label={`${brand.name}, home`}>
@@ -172,14 +169,6 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     .depth {
       display: flex;
     }
-  }
-  .draft-bar {
-    background: var(--signal);
-    color: #0c0e0f;
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    text-align: center;
-    padding: 0.35rem var(--gutter);
   }
   .site-header {
     position: sticky;
