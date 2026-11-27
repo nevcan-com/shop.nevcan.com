@@ -2,6 +2,8 @@
 import '@/styles/global.css';
 import interVar from '@/assets/fonts/inter-var.woff2?url';
 import { brand, nav } from '@/data/brand';
+// the Nev logo, unaltered (same file as dive.nevcan.com)
+import NevLogo from '@/assets/brand/nev.svg';
 
 interface Props {
   /** page title; the brand name is appended */
@@ -35,8 +37,12 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     </a>
     <header class="site-header">
       <div class="wrap bar">
-        <a class="logo" href="/" aria-label={`${brand.name}, home`}>
-          {brand.name}
+        <a class="logo" href="/">
+          <NevLogo class="logo-mark" aria-hidden="true" />
+          <span class="logo-tag" aria-hidden="true">
+            {brand.tag}
+          </span>
+          <span class="visually-hidden">Nev, {brand.tag}: home</span>
         </a>
         <nav aria-label="Main">
           <ul>
@@ -188,10 +194,22 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     padding-block: 1.25rem;
   }
   .logo {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
     text-decoration: none;
+  }
+  .logo-mark {
+    display: block;
+    width: auto;
+    height: 1.3rem;
+  }
+  .logo-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--signal);
   }
   nav ul {
     display: flex;

@@ -7,8 +7,10 @@ export const brand = {
   name: 'SU6',
   tagline: 'Premium technical diving equipment',
   status: 'In development. Sales have not started.',
-  /** to be decided: which address the site publishes (see README, stand-ins) */
-  email: null as string | null,
+  /** Nev's hello@ alias (nev-docs/docs/identity.md) */
+  email: 'hello@nevcan.com' as string | null,
+  /** the label beside the Nev logo, as dive's "dive" */
+  tag: 'shop',
   /**
    * true until launch: every page is noindex and robots.txt disallows crawling.
    * Turn off only with Nev's OK, together with the launch.
