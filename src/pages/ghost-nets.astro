@@ -1,0 +1,92 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Status from '@/components/Status.astro';
+
+const steps = [
+  ['Collection', 'Recovering ghost nets through diving and marine conservation projects.'],
+  ['Sorting and cleaning', 'Removing what is not net, and cleaning what is.'],
+  ['Separation', 'Separating the nets by the polymer they are made of.'],
+  ['Recycling', 'Turning each polymer into granules, fiber or yarn.'],
+  ['Material', 'Woven webbing, fabric or plastic.'],
+  ['Equipment', 'Harnesses, gear bags, pockets and accessories.'],
+];
+---
+
+<BaseLayout
+  title="Ghost nets"
+  description="Our goal: turning recovered ghost nets into material for diving equipment, and what that takes."
+>
+  <section>
+    <div class="wrap prose">
+      <Status text="A goal, not yet a product" />
+      <h1>Ghost nets</h1>
+      <p class="muted">
+        Lost and abandoned fishing nets keep catching long after they are gone from the boat. We
+        want to turn recovered nets into material for diving equipment, so the gear divers carry
+        comes from what divers take out of the sea.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>From net to equipment</h2>
+      <ol class="steps">
+        {steps.map(([title, text], i) => (
+          <li>
+            <span class="label">0{i + 1}</span>
+            <div>
+              <h3>{title}</h3>
+              <p class="muted">{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap prose">
+      <h2>Why sorting matters</h2>
+      <p>
+        Not every net is the same plastic. Nets are made from different polymers, such as PA6, PA66
+        and PE, and each needs its own recycling process. Separating them at collection is what
+        makes the rest possible.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap prose">
+      <h2>Our promise</h2>
+      <p>
+        We will call a product ghost-net only when it is made from recovered nets and we can show
+        where they came from. Until then, this page describes a goal, and we will share the work as
+        it happens.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .steps h3 {
+    font-size: var(--step-0);
+    margin-bottom: 0.25em;
+  }
+  .steps p {
+    margin: 0;
+  }
+</style>

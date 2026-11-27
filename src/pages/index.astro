@@ -1,0 +1,101 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Status from '@/components/Status.astro';
+import { brand } from '@/data/brand';
+
+const values = [
+  ['Engineering', 'Quality of materials, design and manufacture.'],
+  ['Functionality', 'Solutions for real diving needs.'],
+  ['Durability', 'Long-lived, reliable products.'],
+  ['Minimalism', 'Design stripped of unnecessary detail.'],
+  ['Sustainability', 'Recycled materials and marine conservation projects.'],
+  ['Exclusivity', 'Few products, made well, in small runs.'],
+];
+---
+
+<BaseLayout description="A small, independent, engineering-led brand developing premium technical diving equipment.">
+  <section class="hero">
+    <div class="wrap">
+      <Status text={brand.status} />
+      <h1>{brand.tagline}.</h1>
+      <p class="lead prose">
+        A small, independent, engineering-led brand. We make few products, and we make them well:
+        real solutions for real dives, not copies of what already exists.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="label">What we stand for</p>
+      <h2>Six principles</h2>
+      <div class="grid">
+        {values.map(([title, text], i) => (
+          <div>
+            <p class="label">0{i + 1}</p>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div>
+        <p class="label">First the product</p>
+        <h2>One product at a time</h2>
+      </div>
+      <div class="prose">
+        <p>
+          We start with a single product instead of a wide catalog. We learn its design, its
+          materials, how it is made and what it costs, and test it in real diving. Only then do we
+          move to the next one.
+        </p>
+        <p>
+          <a href="/products">See what is in development</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div>
+        <p class="label">Ghost nets</p>
+        <h2>From lost nets to working gear</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Lost fishing nets keep catching long after they are abandoned. Our goal is to turn
+          recovered nets into material for harnesses, bags and pockets. It is a goal, and we will
+          share the work as it happens.
+        </p>
+        <p>
+          <a href="/ghost-nets">How we plan to do it</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: clamp(4rem, 3rem + 8vw, 10rem);
+  }
+  .hero h1 {
+    margin-top: 1.5rem;
+    max-width: 16ch;
+  }
+  .lead {
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+  .split {
+    display: grid;
+    gap: 1rem 4rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+</style>

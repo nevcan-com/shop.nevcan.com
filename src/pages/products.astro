@@ -1,0 +1,120 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Status from '@/components/Status.astro';
+
+const groups = [
+  {
+    name: 'Footwear',
+    priority: true,
+    items: [
+      'Premium wet boots',
+      'Technical wet boots',
+      'Drysuit boots',
+      'Rock boots',
+      'Options for different soles and foot anatomy',
+    ],
+  },
+  {
+    name: 'Backplate and harness',
+    priority: true,
+    items: [
+      'Carbon fiber backplate',
+      'Aluminum backplate',
+      'Titanium backplate',
+      'Standard 50 mm harness',
+      'Harness from recycled material',
+    ],
+  },
+  {
+    name: 'Technical accessories',
+    items: [
+      'Delrin accessories',
+      'Titanium D-rings and hardware',
+      'Bolt snap solutions',
+      'Spool and SMB accessories',
+      'DPV accessories',
+      'Canister and light mounts',
+      'Small mounting parts',
+    ],
+  },
+  {
+    name: 'Bags and pockets',
+    items: [
+      'Gear bag',
+      'Harness pocket',
+      'Drysuit pocket',
+      'Small equipment bags',
+      'Mask and accessory bags',
+    ],
+  },
+  {
+    name: 'Sustainable products',
+    items: [
+      'Ghost-net harness',
+      'Ghost-net gear bag',
+      'Pockets from recycled material',
+      'Hard accessories from recycled plastic',
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Products"
+  description="The product groups in development: footwear, backplates and harnesses, technical accessories, bags and pockets."
+>
+  <section>
+    <div class="wrap prose">
+      <Status text="Nothing is for sale yet" />
+      <h1>Products</h1>
+      <p class="muted">
+        These are the product groups we are working on. None of them is for sale yet: each one is
+        designed, prototyped and tested in real diving before it is offered.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="grid">
+        {groups.map((g) => (
+          <div>
+            <p class="label">{g.priority ? 'Priority' : 'Exploring'}</p>
+            <h3>{g.name}</h3>
+            <ul class="plain">
+              {g.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap prose">
+      <p class="label">The first product</p>
+      <h2>Choosing where to start</h2>
+      <p>Three candidates, each for a different reason:</p>
+      <ul class="plain">
+        <li>
+          <strong>Wet and drysuit boots:</strong> the most room to make something of our own: foot
+          anatomy, the sole, comfort and the quality of the materials.
+        </li>
+        <li>
+          <strong>Carbon fiber backplate:</strong> simple geometry, strong visual character, and
+          colored composite options.
+        </li>
+        <li>
+          <strong>Ghost-net harness:</strong> the clearest link between the equipment and the sea it
+          is used in.
+        </li>
+      </ul>
+      <p class="muted">
+        Boots lead for now: a truly comfortable boot built for technical diving is rarer than
+        another backplate.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

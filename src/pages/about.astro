@@ -1,0 +1,67 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Todo from '@/components/Todo.astro';
+import { brand } from '@/data/brand';
+---
+
+<BaseLayout
+  title="About"
+  description={`${brand.name} is a small, independent, engineering-led brand that develops premium diving equipment.`}
+>
+  <section>
+    <div class="wrap prose">
+      <p class="label">About</p>
+      <h1>First the product, then the brand</h1>
+      <p class="lead">
+        {brand.name} is a small, independent, engineering-led brand that develops premium diving
+        equipment.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap prose">
+      <h2>Why we exist</h2>
+      <p>
+        Much of the equipment on the market repeats the same designs. We would rather solve the
+        needs divers actually have. Our reference is technical diving culture: minimalist design,
+        equipment that does its job, and engineering you can rely on. The products are for every
+        diver who wants that.
+      </p>
+      <Todo what="The founder's story: who is behind the brand and why. A few sentences in Nev's words." />
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap prose">
+      <h2>How we work</h2>
+      <ul class="plain">
+        <li>Few products, made well.</li>
+        <li>Real needs, not copies of standard products.</li>
+        <li>Materials and engineering come first.</li>
+        <li>Small, limited production runs.</li>
+        <li>Partnerships with manufacturers in Türkiye.</li>
+        <li>Design, product development and quality control stay with us.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap prose">
+      <h2>Where we are</h2>
+      <p>
+        We are at the beginning: choosing the first product, defining its materials and design, and
+        finding the partners to make it. Nothing is for sale yet.
+      </p>
+      <Todo what="Where the brand is based (city), if it should be public." />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lead {
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+</style>

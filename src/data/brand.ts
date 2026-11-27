@@ -1,0 +1,26 @@
+/**
+ * Everything that names the brand lives here, so a rename (e.g. to its own domain) is one edit.
+ * The name is a working name until nev-docs/docs/shop/decisions.md records it.
+ */
+export const brand = {
+  /** working name, not decided */
+  name: 'SU6',
+  tagline: 'Premium technical diving equipment',
+  status: 'In development. Sales have not started.',
+  /** to be decided: which address the site publishes (see README, stand-ins) */
+  email: null as string | null,
+  /**
+   * true until launch: every page is noindex and robots.txt disallows crawling.
+   * Turn off only with Nev's OK, together with the launch.
+   */
+  prelaunch: true,
+  year: 2026,
+};
+
+export const nav = [
+  { href: '/products', label: 'Products' },
+  { href: '/engineering', label: 'Engineering' },
+  { href: '/ghost-nets', label: 'Ghost nets' },
+  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
+];
