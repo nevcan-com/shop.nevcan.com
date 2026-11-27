@@ -50,6 +50,7 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { plateGeometry, slot, STRAPS } from './gear-shapes';
 
 export interface NetScene {
   /** 0 = ghost net, 1 = harness */
@@ -118,52 +119,7 @@ function netLine(k: number): Vector3[] {
   return pts;
 }
 
-/* ---------- the harness: straps around an invisible torso, plate on its back (+z) ---------- */
-
-const L = (pts: number[][]) => pts.map(([x, y, z]) => new Vector3(x, y, z));
-const mirror = (pts: Vector3[]) => pts.map((p) => new Vector3(-p.x, p.y, p.z));
-
-const leftLoop = L([
-  [-0.32, 0.64, 0.535],
-  [-0.32, 0.86, 0.505],
-  [-0.34, 1.02, 0.3],
-  [-0.36, 1.08, 0.0],
-  [-0.38, 0.96, -0.32],
-  [-0.4, 0.62, -0.5],
-  [-0.42, 0.1, -0.54],
-  [-0.46, -0.42, -0.5],
-  [-0.7, -0.56, -0.22],
-  [-0.72, -0.6, 0.12],
-  [-0.52, -0.64, 0.42],
-  [-0.32, -0.66, 0.535],
-  [-0.32, 0.0, 0.54],
-]);
-
-const STRAPS: { pts: Vector3[]; closed: boolean }[] = [
-  { pts: leftLoop, closed: true },
-  { pts: mirror(leftLoop), closed: true },
-  {
-    pts: L([
-      [-0.6, -0.5, -0.4],
-      [-0.3, -0.53, -0.57],
-      [0, -0.54, -0.61],
-      [0.3, -0.53, -0.57],
-      [0.6, -0.5, -0.4],
-    ]),
-    closed: false,
-  },
-  {
-    pts: L([
-      [0, -0.66, 0.54],
-      [0, -0.88, 0.5],
-      [0, -1.08, 0.25],
-      [0, -1.13, -0.1],
-      [0, -0.96, -0.42],
-      [0, -0.6, -0.6],
-    ]),
-    closed: false,
-  },
-];
+/* ---------- the harness (straps: gear-shapes.ts) ---------- */
 
 /** the surface normal of the torso (and of the plate's face) at p */
 function bodyNormal(p: Vector3): Vector3 {
@@ -367,57 +323,8 @@ function carbonTexture(): CanvasTexture {
   return tex;
 }
 
-function slot(path: Path, cx: number, cy: number, w: number, h: number) {
-  const r = w / 2;
-  path.moveTo(cx - r, cy - h / 2 + r);
-  path.lineTo(cx - r, cy + h / 2 - r);
-  path.absarc(cx, cy + h / 2 - r, r, Math.PI, 0, true);
-  path.lineTo(cx + r, cy - h / 2 + r);
-  path.absarc(cx, cy - h / 2 + r, r, 0, Math.PI, true);
-}
-
 function buildPlate(material: Material): Mesh {
-  const s = new Shape();
-  s.moveTo(0, 0.86);
-  s.lineTo(0.42, 0.86);
-  s.quadraticCurveTo(0.56, 0.86, 0.56, 0.72);
-  s.lineTo(0.56, 0.36);
-  s.quadraticCurveTo(0.56, 0.18, 0.49, 0.0);
-  s.lineTo(0.47, -0.62);
-  s.quadraticCurveTo(0.46, -0.86, 0.3, -0.86);
-  s.lineTo(-0.3, -0.86);
-  s.quadraticCurveTo(-0.46, -0.86, -0.47, -0.62);
-  s.lineTo(-0.49, 0.0);
-  s.quadraticCurveTo(-0.56, 0.18, -0.56, 0.36);
-  s.lineTo(-0.56, 0.72);
-  s.quadraticCurveTo(-0.56, 0.86, -0.42, 0.86);
-  s.lineTo(0, 0.86);
-  for (const [x, y, w, h] of [
-    [-0.32, 0.67, 0.07, 0.24],
-    [0.32, 0.67, 0.07, 0.24],
-    [-0.32, -0.66, 0.07, 0.24],
-    [0.32, -0.66, 0.07, 0.24],
-    [-0.41, -0.3, 0.05, 0.2],
-    [0.41, -0.3, 0.05, 0.2],
-  ]) {
-    const hole = new Path();
-    slot(hole, x, y, w, h);
-    s.holes.push(hole);
-  }
-  for (const y of [0.3, -0.06]) {
-    const hole = new Path();
-    hole.absarc(0, y, 0.032, 0, TAU, false);
-    s.holes.push(hole);
-  }
-  const geo = new ExtrudeGeometry(s, {
-    depth: 0.022,
-    bevelEnabled: true,
-    bevelThickness: 0.006,
-    bevelSize: 0.006,
-    bevelSegments: 3,
-    curveSegments: 24,
-  });
-  const mesh = new Mesh(geo, material);
+  const mesh = new Mesh(plateGeometry(), material);
   mesh.position.z = 0.48;
   return mesh;
 }

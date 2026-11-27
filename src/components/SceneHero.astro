@@ -1,9 +1,12 @@
 ---
 /**
- * A full-screen hero over the 3D scene (src/scripts/net-scene.ts).
+ * A full-screen hero over a 3D scene.
  *
- * - mode "product": the finished harness on its plate, turning slowly under studio light; one
- *   screen, the copy (a single `.cap`) sits over it.
+ * - mode "product" (src/scripts/proto-scene.ts): prototypes as a mint point scan, morphing from
+ *   one piece of equipment to the next; one screen, the copy (a single `.cap`) sits over it, and
+ *   a label names the current prototype.
+ * - mode "story" (src/scripts/net-scene.ts): the scroll story; the stage sticks while the visitor
+ *   scrolls, the ghost net is rewoven into the harness, and each `.cap` in the slot takes its turn.
  * - mode "story": the scroll story; the stage sticks while the visitor scrolls, the ghost net is
  *   rewoven into the harness, and each `.cap` in the slot takes its turn.
  *
@@ -28,6 +31,13 @@ const { mode, id } = Astro.props;
       {mode === 'story' && (
         <p class="scroll-hint label" aria-hidden="true">
           Scroll
+        </p>
+      )}
+      {mode === 'product' && (
+        <p class="proto-label label" aria-hidden="true">
+          <span class="proto-tag">Prototype</span>
+          <span class="proto-num">01</span>
+          <span class="proto-name" />
         </p>
       )}
     </div>
@@ -82,10 +92,31 @@ const { mode, id } = Astro.props;
       scene?.setProgress(progress);
     };
 
-    if (webgl && !saveData) {
+    if (webgl && !saveData && story) {
       import('@/scripts/net-scene').then(({ createNetScene }) => {
         scene = createNetScene(canvas, { animate: !reduce, story: scrolly });
         scene.setProgress(progress);
+        hero.classList.add('gl');
+      });
+    }
+
+    if (webgl && !saveData && !story) {
+      const label = hero.querySelector<HTMLElement>('.proto-label');
+      const num = label?.querySelector<HTMLElement>('.proto-num');
+      const name = label?.querySelector<HTMLElement>('.proto-name');
+      import('@/scripts/proto-scene').then(({ createProtoScene }) => {
+        createProtoScene(canvas, {
+          animate: !reduce,
+          onShape: (i, title) => {
+            if (!label || !num || !name) return;
+            label.classList.remove('on');
+            setTimeout(() => {
+              num.textContent = String(i + 1).padStart(2, '0');
+              name.textContent = title;
+              label.classList.add('on');
+            }, 450);
+          },
+        });
         hero.classList.add('gl');
       });
     }
@@ -190,6 +221,38 @@ const { mode, id } = Astro.props;
     bottom: 1.5rem;
     margin: 0;
     opacity: calc(1 - var(--p, 0) * 8);
+  }
+
+  /* the name of the prototype on screen, bottom right */
+  .proto-label {
+    display: none;
+    position: absolute;
+    right: var(--gutter);
+    bottom: 1.75rem;
+    margin: 0;
+    gap: 0.75rem;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.45s ease,
+      transform 0.45s ease;
+  }
+  .scene-hero.gl .proto-label {
+    display: flex;
+  }
+  .proto-label:global(.on) {
+    opacity: 1;
+    transform: none;
+  }
+  .proto-tag {
+    color: #6ff7e0;
+  }
+  .proto-num {
+    color: var(--ink-faint);
+  }
+  .proto-name {
+    color: var(--ink);
   }
 
   /* shared caption type */
