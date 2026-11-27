@@ -1,0 +1,271 @@
+---
+/**
+ * A technical drawing of one product group, on a drawing sheet: fine strokes, the signal red for
+ * one detail, faint dimension lines, a title block. Lines with class "ln" draw themselves when the
+ * section rises into view (the `.in` class from BaseLayout); reduced motion shows them at once.
+ * Our own line art: no photos, no other brand's designs.
+ */
+interface Props {
+  kind: 'footwear' | 'plate' | 'accessories' | 'bags' | 'sustainable';
+  /** drawing number, e.g. "01" */
+  no: string;
+  title: string;
+}
+const { kind, no, title } = Astro.props;
+
+/* the backplate, from src/scripts/gear-shapes.ts (x ±0.56, y ±0.86), at 150 px per unit */
+const P = (x: number, y: number) => `${200 + 150 * x} ${150 - 150 * y}`;
+const plate = [
+  `M${P(0, 0.86)}`,
+  `L${P(0.42, 0.86)}`,
+  `Q${P(0.56, 0.86)} ${P(0.56, 0.72)}`,
+  `L${P(0.56, 0.36)}`,
+  `Q${P(0.56, 0.18)} ${P(0.49, 0)}`,
+  `L${P(0.47, -0.62)}`,
+  `Q${P(0.46, -0.86)} ${P(0.3, -0.86)}`,
+  `L${P(-0.3, -0.86)}`,
+  `Q${P(-0.46, -0.86)} ${P(-0.47, -0.62)}`,
+  `L${P(-0.49, 0)}`,
+  `Q${P(-0.56, 0.18)} ${P(-0.56, 0.36)}`,
+  `L${P(-0.56, 0.72)}`,
+  `Q${P(-0.56, 0.86)} ${P(-0.42, 0.86)}`,
+  'Z',
+].join(' ');
+const slots = [
+  [-0.32, 0.67, 0.07, 0.24],
+  [0.32, 0.67, 0.07, 0.24],
+  [-0.32, -0.66, 0.07, 0.24],
+  [0.32, -0.66, 0.07, 0.24],
+  [-0.41, -0.3, 0.05, 0.2],
+  [0.41, -0.3, 0.05, 0.2],
+].map(([x, y, w, h]) => ({
+  x: 200 + 150 * (x - w / 2),
+  y: 150 - 150 * (y + h / 2),
+  w: 150 * w,
+  h: 150 * h,
+}));
+
+/* the net: two families of diagonals, clipped to the sheet's left half */
+const diag = Array.from({ length: 16 }, (_, i) => -100 + i * 20);
+
+/* the spool's finger holes */
+const holes = Array.from({ length: 6 }, (_, i) => {
+  const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+  return { x: 318 + 34 * Math.cos(a), y: 150 + 34 * Math.sin(a) };
+});
+---
+
+<figure class="sheet" aria-label={`Drawing ${no}: ${title}`}>
+  <svg viewBox="0 0 400 300" role="img" aria-hidden="true">
+    {kind === 'footwear' && (
+      <g>
+        <path
+          class="ln"
+          pathLength="1"
+          d="M84 252 H318 C342 252 354 244 352 230 C350 214 334 206 312 200 C282 192 248 184 222 168 L216 66 C190 58 150 56 126 62 L118 186 C104 200 82 222 84 252 Z"
+        />
+        <path class="ln" pathLength="1" d="M80 240 H346" />
+        <path class="ln" pathLength="1" d="M128 76 C152 70 190 72 214 80" />
+        <path class="ln" pathLength="1" d="M300 202 C326 208 344 216 348 232" />
+        <path class="ln" pathLength="1" d="M118 196 C128 214 128 232 120 248" />
+        <path class="ln accent" pathLength="1" d="M168 80 L172 176" />
+        {[100, 130, 160, 190, 220, 250, 280, 310].map((x) => (
+          <path class="ln fine" pathLength="1" d={`M${x} 244 V252`} />
+        ))}
+        <path class="dim" d="M84 272 H352 M84 266 V278 M352 266 V278" />
+        <text x="150" y="292" class="note">
+          SOLE · ANATOMY · FIT
+        </text>
+      </g>
+    )}
+    {kind === 'plate' && (
+      <g>
+        <rect class="web" x="137" y="12" width="30" height="278" />
+        <rect class="web" x="233" y="12" width="30" height="278" />
+        <path class="ln" pathLength="1" d={plate} />
+        {slots.map((s) => (
+          <rect class="ln" pathLength="1" x={s.x} y={s.y} width={s.w} height={s.h} rx={s.w / 2} />
+        ))}
+        <circle class="ln" pathLength="1" cx="200" cy="105" r="4.8" />
+        <circle class="ln" pathLength="1" cx="200" cy="159" r="4.8" />
+        <path class="ln accent" pathLength="1" d="M152 12 V290 M248 12 V290" />
+        <path class="dim" d="M233 8 H263 M233 3 V13 M263 3 V13" />
+        <text x="300" y="11" class="note">
+          50 MM
+        </text>
+      </g>
+    )}
+    {kind === 'accessories' && (
+      <g>
+        <path class="ln thick" pathLength="1" d="M58 104 V196 M58 104 C132 104 132 196 58 196" />
+        <circle class="ln" pathLength="1" cx="196" cy="66" r="14" />
+        <path
+          class="ln"
+          pathLength="1"
+          d="M188 78 L184 196 Q184 226 206 226 Q228 226 228 204 L228 172"
+        />
+        <path class="ln accent" pathLength="1" d="M200 150 L226 172" />
+        <path class="ln" pathLength="1" d="M196 80 L196 150" />
+        <circle class="ln" pathLength="1" cx="318" cy="150" r="58" />
+        <circle class="ln" pathLength="1" cx="318" cy="150" r="9" />
+        {holes.map((h) => (
+          <circle class="ln" pathLength="1" cx={h.x} cy={h.y} r="9" />
+        ))}
+        <text x="58" y="240" class="note">
+          D-RING
+        </text>
+        <text x="186" y="252" class="note">
+          BOLT SNAP
+        </text>
+        <text x="294" y="240" class="note">
+          SPOOL
+        </text>
+      </g>
+    )}
+    {kind === 'bags' && (
+      <g>
+        <path class="ln" pathLength="1" d="M150 112 C150 64 250 64 250 112" />
+        <path class="ln" pathLength="1" d="M162 112 C162 76 238 76 238 112" />
+        <rect class="ln" pathLength="1" x="64" y="110" width="272" height="132" rx="28" />
+        <path class="ln accent" pathLength="1" d="M92 128 H308" />
+        {[112, 140, 168, 196, 224, 252, 280].map((x) => (
+          <path class="ln fine" pathLength="1" d={`M${x} 124 V132`} />
+        ))}
+        <rect class="ln" pathLength="1" x="132" y="162" width="136" height="62" rx="10" />
+        <path class="ln" pathLength="1" d="M144 176 H256" />
+        <path class="dim" d="M64 262 H336 M64 256 V268 M336 256 V268" />
+        <text x="122" y="282" class="note">
+          CORDURA · RECYCLED NYLON
+        </text>
+      </g>
+    )}
+    {kind === 'sustainable' && (
+      <g>
+        <defs>
+          <clipPath id="net-clip">
+            <rect x="30" y="50" width="150" height="190" />
+          </clipPath>
+        </defs>
+        <g clip-path="url(#net-clip)">
+          {diag.map((o) => (
+            <path class="ln fine" pathLength="1" d={`M${30 + o} 50 L${220 + o} 240`} />
+          ))}
+          {diag.map((o) => (
+            <path class="ln fine" pathLength="1" d={`M${180 - o} 50 L${-10 - o} 240`} />
+          ))}
+        </g>
+        <path class="ln" pathLength="1" d="M196 145 H246 M236 137 L246 145 L236 153" />
+        <rect class="ln" pathLength="1" x="270" y="50" width="80" height="190" />
+        {[278, 286, 294, 302, 318, 326, 334, 342].map((x) => (
+          <path class="ln fine" pathLength="1" d={`M${x} 50 V240`} />
+        ))}
+        <path class="ln accent" pathLength="1" d="M310 50 V240" />
+        <text x="62" y="262" class="note">
+          PA6 · PA66 · PE
+        </text>
+        <text x="282" y="262" class="note">
+          WEBBING
+        </text>
+      </g>
+    )}
+  </svg>
+  <figcaption class="block">
+    <span>SU6</span>
+    <span>DWG {no}</span>
+    <span>{title}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .sheet {
+    position: relative;
+    margin: 0;
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 24px 24px,
+      var(--surface);
+    background-blend-mode: normal;
+    aspect-ratio: 4 / 3.3;
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+  .sheet::before {
+    /* fades the grid toward the middle so the drawing reads */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 45%, var(--surface) 35%, transparent 80%);
+    pointer-events: none;
+  }
+  svg {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 6% 6% 2%;
+    box-sizing: border-box;
+    overflow: visible;
+  }
+  .ln {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ln.fine {
+    stroke: var(--ink-faint);
+    stroke-width: 1;
+  }
+  .ln.thick {
+    stroke-width: 4;
+  }
+  .ln.accent {
+    stroke: var(--signal);
+    stroke-width: 1.6;
+  }
+  .web {
+    fill: rgb(238 240 238 / 0.04);
+    stroke: var(--ink-faint);
+    stroke-dasharray: 3 4;
+    vector-effect: non-scaling-stroke;
+  }
+  .dim {
+    fill: none;
+    stroke: var(--ink-faint);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .note {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    fill: var(--ink-muted);
+  }
+  .block {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid var(--line);
+    padding: 0.6rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .block span:last-child {
+    color: var(--ink-muted);
+  }
+
+  /* the lines draw themselves when the section rises into view */
+  :global(.reveal) .ln {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 2.2s cubic-bezier(0.6, 0, 0.2, 1) 0.2s;
+  }
+  :global(.reveal.in) .ln {
+    stroke-dashoffset: 0;
+  }
+</style>

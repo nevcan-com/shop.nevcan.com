@@ -1,10 +1,27 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Status from '@/components/Status.astro';
+import Drawing from '@/components/Drawing.astro';
 
-const groups = [
+type Kind = 'footwear' | 'plate' | 'accessories' | 'bags' | 'sustainable';
+
+/* the five groups from the brief (nev-docs/docs/shop/brief.md, section 4) and their materials
+   (section 5); sustainable products are a goal until the ghost-net material exists */
+const groups: {
+  id: string;
+  kind: Kind;
+  name: string;
+  intro: string;
+  items: string[];
+  materials: string[];
+  planned?: boolean;
+}[] = [
   {
+    id: 'footwear',
+    kind: 'footwear',
     name: 'Footwear',
+    intro:
+      'Wet and drysuit boots built around the foot: its anatomy, the sole and comfort come first.',
     items: [
       'Premium wet boots',
       'Technical wet boots',
@@ -12,9 +29,14 @@ const groups = [
       'Rock boots',
       'Options for different soles and foot anatomy',
     ],
+    materials: ['Neoprene'],
   },
   {
+    id: 'backplate-harness',
+    kind: 'plate',
     name: 'Backplate and harness',
+    intro:
+      'The plate and the 50 mm harness at the center of a technical rig, in carbon fiber, aluminum or titanium.',
     items: [
       'Carbon fiber backplate',
       'Aluminum backplate',
@@ -22,9 +44,13 @@ const groups = [
       'Standard 50 mm harness',
       'Harness from recycled material',
     ],
+    materials: ['Carbon fiber', 'Aluminum 6061 / 7075', 'Titanium', 'Recycled nylon'],
   },
   {
+    id: 'accessories',
+    kind: 'accessories',
     name: 'Technical accessories',
+    intro: 'The small parts a dive depends on, machined in Delrin and titanium.',
     items: [
       'Delrin accessories',
       'Titanium D-rings and hardware',
@@ -34,9 +60,13 @@ const groups = [
       'Canister and light mounts',
       'Small mounting parts',
     ],
+    materials: ['Delrin (POM)', 'Titanium'],
   },
   {
+    id: 'bags-pockets',
+    kind: 'bags',
     name: 'Bags and pockets',
+    intro: 'Bags and pockets in technical textiles, for the gear and for the dive.',
     items: [
       'Gear bag',
       'Harness pocket',
@@ -44,49 +74,185 @@ const groups = [
       'Small equipment bags',
       'Mask and accessory bags',
     ],
+    materials: ['Cordura', 'Technical textiles', 'Recycled nylon / polyester'],
   },
   {
+    id: 'sustainable',
+    kind: 'sustainable',
     name: 'Sustainable products',
+    intro:
+      'Equipment made from recovered ghost nets. The material comes first: this group is being planned.',
     items: [
       'Ghost-net harness',
       'Ghost-net gear bag',
       'Pockets from recycled material',
       'Hard accessories from recycled plastic',
     ],
+    materials: ['Recovered ghost nets', 'Recycled plastic'],
+    planned: true,
   },
 ];
+
+const pad = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
 <BaseLayout
   title="Products"
   description="Our equipment: footwear, backplates and harnesses, technical accessories, bags and pockets."
 >
-  <section>
-    <div class="wrap prose">
+  <section class="intro">
+    <div class="wrap">
       <Status text="Private production only" />
       <h1>Products</h1>
-      <p class="muted">
+      <p class="lead">
         Our equipment, in five groups. Everything is made in small, private runs and is not for
         sale.
       </p>
+      <nav class="index" aria-label="Product groups">
+        <ol>
+          {groups.map((g, i) => (
+            <li>
+              <a href={`#${g.id}`}>
+                <span class="label">{pad(i)}</span>
+                {g.name}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
     </div>
   </section>
 
-  <section>
-    <div class="wrap">
-      <div class="grid">
-        {groups.map((g, i) => (
-          <div>
-            <p class="label">0{i + 1}</p>
-            <h3>{g.name}</h3>
-            <ul class="plain">
-              {g.items.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
+  {groups.map((g, i) => (
+    <section id={g.id} class="group">
+      <div class={`wrap row ${i % 2 ? 'flip' : ''}`}>
+        <Drawing kind={g.kind} no={pad(i)} title={g.name} />
+        <div class="text">
+          <p class="label">
+            {pad(i)} / 05{g.planned && <span class="planned"> · In planning</span>}
+          </p>
+          <h2>{g.name}</h2>
+          <p class="muted">{g.intro}</p>
+          <ul class="items">
+            {g.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <ul class="chips" aria-label="Materials">
+            {g.materials.map((m) => (
+              <li>{m}</li>
+            ))}
+          </ul>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  ))}
 </BaseLayout>
+
+<style>
+  .intro h1 {
+    margin-top: 1.25rem;
+    font-size: clamp(2.8rem, 2rem + 4vw, 6rem);
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+    max-width: 38rem;
+    line-height: 1.5;
+  }
+  .index ol {
+    list-style: none;
+    margin: 3rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+  .index li {
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .index a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1rem 1.1rem 1.1rem;
+    text-decoration: none;
+    font-size: var(--step--1);
+    transition: background-color 0.3s ease;
+  }
+  .index a:hover {
+    background: var(--surface);
+  }
+  .index a:hover .label {
+    color: var(--signal-text);
+  }
+
+  .group {
+    scroll-margin-top: var(--header-h, 0px);
+  }
+  .row {
+    display: grid;
+    gap: 2.5rem 5rem;
+    align-items: center;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  }
+  @media (min-width: 56rem) {
+    .row {
+      grid-template-columns: 7fr 5fr;
+    }
+    .row.flip {
+      grid-template-columns: 5fr 7fr;
+    }
+    .row.flip > :global(.sheet) {
+      order: 2;
+    }
+  }
+  .text h2 {
+    font-size: var(--step-3);
+    margin-top: 0.75rem;
+  }
+  .planned {
+    color: var(--signal-text);
+  }
+  .items {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .items li {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .items li::before {
+    content: '';
+    flex: none;
+    width: 0.9rem;
+    height: 1px;
+    background: var(--ink-faint);
+    transform: translateY(-0.3em);
+  }
+  .chips {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+  }
+  .chips li {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border: 1px solid var(--line);
+    padding: 0.35rem 0.6rem;
+  }
+</style>
