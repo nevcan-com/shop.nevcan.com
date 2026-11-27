@@ -36,6 +36,10 @@ The brand name, tagline, status line, email and the pre-launch switch are all in
 
 ## Before launch
 
+- [ ] **Homepage hero visual (Nev, 27 November 2026): the site does not go live with the current
+      stand-in.** Launch only with a premium visual of our own equipment: a model we built, a
+      licensed model, or Nev's CAD or photographs. Never another brand's model or photo.
+
 - [ ] Brand name decided (trademark and domain checked) and set in `src/data/brand.ts`
 - [ ] Every "To write" box filled: founder's story (About), location (About), email (Contact)
 - [ ] Copy approved page by page
