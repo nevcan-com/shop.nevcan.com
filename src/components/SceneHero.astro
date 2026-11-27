@@ -2,13 +2,11 @@
 /**
  * A full-screen hero over a 3D scene.
  *
- * - mode "product" (src/scripts/proto-scene.ts): prototypes as a mint point scan, morphing from
- *   one piece of equipment to the next; one screen, the copy (a single `.cap`) sits over it, and
- *   a label names the current prototype.
+ * - mode "product" (src/scripts/product-scene.ts): the wing system (Kevlar wing, carbon plate,
+ *   harness) as a studio product shot, turning slowly; one screen, the copy (a single `.cap`)
+ *   sits over it, and a label names the parts.
  * - mode "story" (src/scripts/net-scene.ts): the scroll story; the stage sticks while the visitor
  *   scrolls, the ghost net is rewoven into the harness, and each `.cap` in the slot takes its turn.
- * - mode "story": the scroll story; the stage sticks while the visitor scrolls, the ghost net is
- *   rewoven into the harness, and each `.cap` in the slot takes its turn.
  *
  * Reduced motion: no scroll story; the captions stack and the harness is shown still. No WebGL2
  * or data saving on: the copy alone, over the drafting grid.
@@ -35,9 +33,8 @@ const { mode, id } = Astro.props;
       )}
       {mode === 'product' && (
         <p class="proto-label label" aria-hidden="true">
-          <span class="proto-tag">Prototype</span>
-          <span class="proto-num">01</span>
-          <span class="proto-name" />
+          <span class="proto-tag">Wing system</span>
+          <span class="proto-name">Kevlar wing · Carbon backplate · Harness</span>
         </p>
       )}
     </div>
@@ -102,23 +99,31 @@ const { mode, id } = Astro.props;
 
     if (webgl && !saveData && !story) {
       const label = hero.querySelector<HTMLElement>('.proto-label');
-      const num = label?.querySelector<HTMLElement>('.proto-num');
-      const name = label?.querySelector<HTMLElement>('.proto-name');
-      import('@/scripts/proto-scene').then(({ createProtoScene }) => {
-        createProtoScene(canvas, {
-          animate: !reduce,
-          onShape: (i, title) => {
-            if (!label || !num || !name) return;
-            label.classList.remove('on');
-            setTimeout(() => {
-              num.textContent = String(i + 1).padStart(2, '0');
-              name.textContent = title;
-              label.classList.add('on');
-            }, 450);
-          },
+      // a local design mockup may stand in for the product scene, in `astro dev` only: it lives
+      // in src/private-mockup/ (gitignored, absent from the repository and from every build)
+      const mockups = import.meta.env.DEV
+        ? import.meta.glob<{
+            createMockupScene: (c: HTMLCanvasElement, o: { animate: boolean }) => unknown;
+            label: string;
+          }>('/src/private-mockup/mockup-scene.ts')
+        : {};
+      const loadMockup = Object.values(mockups)[0];
+      if (loadMockup) {
+        loadMockup().then(({ createMockupScene, label: text }) => {
+          createMockupScene(canvas, { animate: !reduce });
+          hero.classList.add('gl');
+          const name = label?.querySelector('.proto-name');
+          if (name) name.textContent = text;
+          label?.querySelector('.proto-tag')?.replaceChildren('Local mockup');
+          label?.classList.add('on');
         });
-        hero.classList.add('gl');
-      });
+      } else {
+        import('@/scripts/product-scene').then(({ createProductScene }) => {
+          createProductScene(canvas, { animate: !reduce });
+          hero.classList.add('gl');
+          label?.classList.add('on');
+        });
+      }
     }
 
     update();
@@ -246,10 +251,7 @@ const { mode, id } = Astro.props;
     transform: none;
   }
   .proto-tag {
-    color: #6ff7e0;
-  }
-  .proto-num {
-    color: var(--ink-faint);
+    color: var(--signal-text);
   }
   .proto-name {
     color: var(--ink);

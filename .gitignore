@@ -16,3 +16,8 @@ npm-debug.log*
 # OS / editor
 .DS_Store
 .claude/settings.local.json
+
+# private mockups: third-party assets, local only, never committed or published
+private-mockup/
+public/private-mockup/
+src/private-mockup/

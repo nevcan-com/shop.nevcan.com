@@ -15,7 +15,6 @@ import {
   ACESFilmicToneMapping,
   AdditiveBlending,
   BufferGeometry,
-  CanvasTexture,
   CatmullRomCurve3,
   Color,
   CylinderGeometry,
@@ -35,12 +34,10 @@ import {
   PlaneGeometry,
   PMREMGenerator,
   Points,
-  RepeatWrapping,
   Scene,
   ShaderMaterial,
   Shape,
   SphereGeometry,
-  SRGBColorSpace,
   TorusGeometry,
   TubeGeometry,
   Vector3,
@@ -50,7 +47,14 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { plateGeometry, slot, STRAPS } from './gear-shapes';
+import {
+  carbonTexture,
+  plateGeometry,
+  slot,
+  STRAPS,
+  strapFrame,
+  type StrapFrame,
+} from './gear-shapes';
 
 export interface NetScene {
   /** 0 = ghost net, 1 = harness */
@@ -121,31 +125,7 @@ function netLine(k: number): Vector3[] {
 
 /* ---------- the harness (straps: gear-shapes.ts) ---------- */
 
-/** the surface normal of the torso (and of the plate's face) at p */
-function bodyNormal(p: Vector3): Vector3 {
-  const cy = Math.min(0.78, Math.max(-0.8, p.y));
-  const n = new Vector3(p.x / 0.6, (p.y - cy) / 0.35, p.z / 0.45).normalize();
-  const onPlate = smooth(0.38, 0.5, p.z) * (1 - smooth(0.8, 0.92, Math.abs(p.y)));
-  return n.lerp(new Vector3(0, 0, 1), onPlate).normalize();
-}
-
-interface StrapFrame {
-  points: Vector3[];
-  tangents: Vector3[];
-  normals: Vector3[];
-  sides: Vector3[];
-  length: number;
-}
-
-function strapFrame(strap: { pts: Vector3[]; closed: boolean }, n = 200): StrapFrame {
-  const curve = new CatmullRomCurve3(strap.pts, strap.closed, 'centripetal');
-  const points = curve.getSpacedPoints(n);
-  const tangents = points.map((_, i) => curve.getTangentAt(i / n));
-  const normals = points.map((p) => bodyNormal(p));
-  const sides = tangents.map((t, i) => new Vector3().crossVectors(t, normals[i]).normalize());
-  return { points, tangents, normals, sides, length: curve.getLength() };
-}
-
+/** one strand of a strap: offset across the webbing, crossing over and under its neighbors */
 function webStrand(f: StrapFrame, j: number): Vector3[] {
   const off = (j / (PER_STRAP - 1) - 0.5) * WEB_WIDTH;
   const waves = Math.round(f.length * 70);
@@ -294,34 +274,6 @@ function buildKnots(uniforms: Shader['uniforms']): InstancedMesh {
 }
 
 /* ---------- the engineered parts ---------- */
-
-function carbonTexture(): CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#101214';
-  g.fillRect(0, 0, 128, 128);
-  // 2×2 twill: tows alternate direction in a stepped diagonal
-  const tow = 16;
-  for (let y = 0; y < 128 / tow; y++)
-    for (let x = 0; x < 128 / tow; x++) {
-      const horizontal = Math.floor((x + y) / 2) % 2 === 0;
-      const grad = horizontal
-        ? g.createLinearGradient(0, y * tow, 0, (y + 1) * tow)
-        : g.createLinearGradient(x * tow, 0, (x + 1) * tow, 0);
-      grad.addColorStop(0, '#15181b');
-      grad.addColorStop(0.5, '#2a2f34');
-      grad.addColorStop(1, '#121416');
-      g.fillStyle = grad;
-      g.fillRect(x * tow + 0.5, y * tow + 0.5, tow - 1, tow - 1);
-    }
-  const tex = new CanvasTexture(c);
-  tex.wrapS = tex.wrapT = RepeatWrapping;
-  tex.repeat.set(5, 5);
-  tex.colorSpace = SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
-}
 
 function buildPlate(material: Material): Mesh {
   const mesh = new Mesh(plateGeometry(), material);
