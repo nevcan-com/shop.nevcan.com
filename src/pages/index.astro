@@ -204,6 +204,13 @@ const values = [
     background: linear-gradient(transparent, rgb(12 14 15 / 0.85));
     pointer-events: none;
   }
+  @media (max-width: 48rem) {
+    /* on phones the copy sits over the scene: darker, taller shade */
+    .hero-shade {
+      height: 65%;
+      background: linear-gradient(transparent, rgb(12 14 15 / 0.9) 45%);
+    }
+  }
   .hero-copy {
     position: relative;
     padding-block: 6rem 4rem;
