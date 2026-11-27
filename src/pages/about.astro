@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Todo from '@/components/Todo.astro';
 import { brand } from '@/data/brand';
 ---
 
@@ -39,10 +38,15 @@ import { brand } from '@/data/brand';
         Nevcan Uludaş took his first breath underwater in 2008, at his university's diving club, and
         became an instructor three years later. Since then he has logged more than 7,000 dives:
         wrecks, trimix, rebreathers and, most of all, caves. He is the only GUE Instructor Trainer
-        in Türkiye, and has run his own dive center in Istanbul since 2014.
+        in Türkiye, and has run his own dive center since 2014.
       </p>
       <p>He trained as a mining engineer and has spent twenty years building software.</p>
-      <Todo what="Why he started the brand: the moment or the problem that made him want to build his own equipment, in Nev's words." />
+      <p>
+        Two things led him to start {brand.name}. Truly premium accessories for technical diving are
+        hard to find. And recycling matters to him: as a diver who takes lost nets out of the sea,
+        he wants what comes out of the water to return to it as equipment, not as waste.
+        {brand.name} sets out to make equipment that lasts a lifetime of diving.
+      </p>
       <p class="muted small">
         {brand.name} is an independent brand, not affiliated with or endorsed by GUE or any training
         agency.
@@ -58,7 +62,7 @@ import { brand } from '@/data/brand';
         <li>Real needs, not copies of standard products.</li>
         <li>Materials and engineering come first.</li>
         <li>Small, limited production runs.</li>
-        <li>Partnerships with manufacturers in Türkiye.</li>
+        <li>Close partnerships with specialist manufacturers.</li>
         <li>Design, product development and quality control stay with us.</li>
       </ul>
     </div>
@@ -70,7 +74,6 @@ import { brand } from '@/data/brand';
       <p>
         Our equipment is made in small, private runs. It is not for sale, and we don't take orders.
       </p>
-      <Todo what="Where the brand is based (city), if it should be public." />
     </div>
   </section>
 </BaseLayout>
