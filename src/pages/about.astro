@@ -1,0 +1,388 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Status from '@/components/Status.astro';
+import { brand } from '@/data/brand';
+
+/* the founder's numbers and dates: confirmed on dive.nevcan.com (src/data/about.ts) */
+const stats = [
+  { value: 7000, label: 'Dives' },
+  { value: 1000, label: 'Wreck dives' },
+  { value: 200, label: 'Trimix dives' },
+  { value: 100, label: 'Rebreather dives' },
+  { value: 50, label: 'Cave dives' },
+];
+const timeline = [
+  { year: '2008', text: 'First breath underwater, at the university diving club' },
+  { year: '2011', text: 'Instructor' },
+  { year: '2014', text: 'His own dive center' },
+  { year: '2026', text: 'GUE Instructor Trainer' },
+];
+const principles = [
+  ['Few products, made well.', 'A short catalog, each piece taken all the way.'],
+  ['Real needs, not copies.', 'We start from what divers lack, not from what already sells.'],
+  ['Materials and engineering first.', 'The right material for each job, worked properly.'],
+  ['Small, limited runs.', 'Made in numbers we can stand behind, one by one.'],
+  ['Specialist partners.', 'Composites, titanium and weaving go to people who master them.'],
+  ['Ours to the end.', 'Design, product development and quality control stay with us.'],
+];
+---
+
+<BaseLayout
+  title="About"
+  description={`${brand.name} is a small, independent, engineering-led brand that develops premium diving equipment.`}
+>
+  <section class="intro">
+    <div class="wrap">
+      <p class="label">About</p>
+      <h1>First the product, then the brand</h1>
+      <p class="lead">
+        {brand.name} is a small, independent, engineering-led brand that develops premium diving
+        equipment.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div>
+        <p class="label">01 / Why we exist</p>
+        <p class="quote">
+          Real needs,
+          <br />
+          not copies.
+        </p>
+      </div>
+      <div class="body">
+        <p>
+          Much of the equipment on the market repeats the same designs. We would rather solve the
+          needs divers actually have. Our reference is technical diving culture: minimalist design,
+          equipment that does its job, and engineering you can rely on.
+        </p>
+        <p class="muted">The products are for every diver who wants that.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="label">02 / Founder</p>
+      <div class="founder">
+        <div class="dossier">
+          <div class="dossier-head">
+            <h2>Nevcan Uludaş</h2>
+            <p class="label">Founder · Diver · Engineer</p>
+          </div>
+          <ul class="stats">
+            {stats.map((s) => (
+              <li>
+                <span class="num" data-to={s.value}>
+                  {s.value.toLocaleString('en-US')}
+                </span>
+                <span class="plus">+</span>
+                <span class="label">{s.label}</span>
+              </li>
+            ))}
+          </ul>
+          <ol class="timeline">
+            {timeline.map((t) => (
+              <li>
+                <span class="year">{t.year}</span>
+                <span>{t.text}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="body">
+          <p>
+            Nevcan Uludaş took his first breath underwater in 2008, at his university's diving club,
+            and became an instructor three years later. Since then he has logged more than 7,000
+            dives: wrecks, trimix, rebreathers and, most of all, caves. He is a GUE Instructor
+            Trainer, and has run his own dive center since 2014.
+          </p>
+          <p>He trained as a mining engineer and has spent twenty years building software.</p>
+          <p>
+            Two things led him to start {brand.name}. Truly premium accessories for technical diving
+            are hard to find. And recycling matters to him: as a diver who takes lost nets out of
+            the sea, he wants what comes out of the water to return to it as equipment, not as
+            waste.
+          </p>
+          <p class="pull">
+            {brand.name} sets out to make equipment that lasts a lifetime of diving.
+          </p>
+          <p class="fine">
+            {brand.name} is an independent brand, not affiliated with or endorsed by GUE or any
+            training agency.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="label">03 / How we work</p>
+      <h2 class="h">Six rules we keep</h2>
+      <ol class="rules">
+        {principles.map(([title, text], i) => (
+          <li>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{title}</h3>
+              <p class="muted">{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <Status text="Private production" />
+      <p class="statement">
+        Made in small, private runs.
+        <span>Our equipment is not for sale, and we don't take orders.</span>
+      </p>
+      <p>
+        <a href="/contact">Get in touch</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // the founder's numbers count up once they come into view
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nums = document.querySelectorAll<HTMLElement>('.num[data-to]');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          io.unobserve(e.target);
+          const el = e.target as HTMLElement;
+          const to = Number(el.dataset.to);
+          const start = performance.now();
+          const tick = (now: number) => {
+            const t = Math.min(1, (now - start) / 1600);
+            el.textContent = fmt(to * (1 - Math.pow(1 - t, 3)));
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          el.textContent = '0';
+          requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    nums.forEach((n) => io.observe(n));
+  }
+</script>
+
+<style>
+  .intro h1 {
+    margin-top: 1.25rem;
+    font-size: clamp(2.8rem, 2rem + 4vw, 6rem);
+    letter-spacing: -0.03em;
+    max-width: 14ch;
+  }
+  .lead {
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+    max-width: 38rem;
+    line-height: 1.5;
+  }
+  .split {
+    display: grid;
+    gap: 2rem 5rem;
+    align-items: end;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+  .quote {
+    margin: 1rem 0 0;
+    font-size: clamp(2.4rem, 1.6rem + 3.4vw, 4.6rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+  }
+  .quote::after {
+    content: '';
+    display: block;
+    width: 3rem;
+    height: 2px;
+    margin-top: 1.5rem;
+    background: var(--signal);
+  }
+  .body {
+    max-width: 36rem;
+  }
+  .body p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* the founder */
+  .founder {
+    display: grid;
+    gap: 3rem 5rem;
+    margin-top: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    align-items: start;
+  }
+  .dossier {
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .dossier-head {
+    padding: 1.5rem 1.5rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .dossier-head h2 {
+    margin: 0 0 0.4rem;
+  }
+  .dossier-head .label {
+    margin: 0;
+  }
+  .stats {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (min-width: 40rem) {
+    .stats {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  /* the headline number: all dives, across the card */
+  .stats li:first-child {
+    grid-column: 1 / -1;
+  }
+  .stats li:first-child .num {
+    font-size: clamp(3rem, 2.2rem + 3vw, 4.6rem);
+  }
+  .stats li {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    padding: 1.1rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .num {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .plus {
+    color: var(--signal-text);
+    font-weight: 600;
+    font-size: var(--step-1);
+  }
+  .stats .label {
+    grid-column: 1 / -1;
+    margin-top: 0.4rem;
+    font-size: 0.68rem;
+  }
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+  .timeline li {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    gap: 1rem;
+    padding: 0.45rem 0;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .year {
+    font-family: var(--font-mono);
+    color: var(--ink);
+  }
+  .pull {
+    font-size: var(--step-1);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    color: var(--ink);
+    border-left: 2px solid var(--signal);
+    padding-left: 1rem;
+    margin: 2rem 0;
+  }
+  .fine {
+    font-size: var(--step--1);
+    color: var(--ink-faint);
+  }
+
+  /* how we work */
+  .h {
+    margin-top: 0.75rem;
+  }
+  .rules {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+  .rules li {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 1rem;
+    padding: 1.75rem 1.5rem;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    transition: background-color 0.3s ease;
+  }
+  .rules li:hover {
+    background: var(--surface);
+  }
+  .n {
+    font-size: 2.4rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--ink-faint);
+    transition: color 0.3s ease;
+  }
+  .rules li:hover .n {
+    color: var(--signal-text);
+  }
+  .rules h3 {
+    font-size: var(--step-0);
+    margin: 0.2rem 0 0.4rem;
+  }
+  .rules p {
+    margin: 0;
+    font-size: var(--step--1);
+  }
+
+  /* closing */
+  .closing {
+    padding-block: clamp(5rem, 3rem + 8vw, 10rem);
+  }
+  .statement {
+    margin: 1.5rem 0 1.5rem;
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.8rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    max-width: 18ch;
+  }
+  .statement span {
+    display: block;
+    margin-top: 1.25rem;
+    font-size: var(--step-1);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    max-width: 34rem;
+  }
+</style>

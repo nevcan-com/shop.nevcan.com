@@ -1,0 +1,32 @@
+---
+/**
+ * A visible gap in the draft: a fact only Nev can give. Never shipped at launch
+ * (README: "Before launch" lists every one).
+ */
+interface Props {
+  /** what is missing, in a few words */
+  what: string;
+}
+const { what } = Astro.props;
+---
+
+<aside class="todo" role="note">
+  <span class="label">To write</span>
+  <p>{what}</p>
+</aside>
+
+<style>
+  .todo {
+    border: 1px dashed var(--signal);
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    max-width: var(--measure);
+  }
+  .todo .label {
+    color: var(--signal-text);
+  }
+  .todo p {
+    margin: 0.25rem 0 0;
+    color: var(--ink-muted);
+  }
+</style>

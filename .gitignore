@@ -16,3 +16,6 @@ npm-debug.log*
 # OS / editor
 .DS_Store
 .claude/settings.local.json
+
+# the original wing model and the textures extracted from it (Halcyon's marks): local only
+private-mockup/

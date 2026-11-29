@@ -36,6 +36,9 @@ The brand name, tagline, status line, email and the pre-launch switch are all in
 
 ## Before launch
 
+- [ ] Homepage hero: the Kevlar wing is based on Halcyon's Era wing model, used with Halcyon's
+      permission (29 November 2026; see CREDITS.md). Nev takes responsibility; if
+      Halcyon asks, delete `public/models/wing.glb` and the hero falls back to our own scene.
 - [ ] Brand name decided (trademark and domain checked) and set in `src/data/brand.ts`
 - [ ] Every "To write" box filled: founder's story (About), location (About), email (Contact)
 - [ ] Copy approved page by page
