@@ -52,6 +52,7 @@ import {
   strapFrame,
   type StrapFrame,
 } from './gear-shapes';
+import { dragRotate } from '@/scripts/drag-rotate';
 
 export interface ProductScene {
   dispose(): void;
@@ -555,7 +556,6 @@ export function createProductScene(
   let raf = 0;
   let visible = true;
   let aspect = 1;
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 
   function layout() {
     const w = canvas.clientWidth;
@@ -574,11 +574,7 @@ export function createProductScene(
     rig.scale.setScalar(Math.min(1.15, viewW / (wide ? 4.4 : 2.1), viewH / 3.0));
     rig.position.set(wide ? viewW * 0.2 : 0, wide ? 0.02 : viewH * 0.17, 0);
     // a slow turntable around a three-quarter view of the wing, nudged by the mouse
-    model.rotation.set(
-      0.1 + pointer.y * 0.12,
-      -0.85 + 0.6 * Math.sin(time * 0.16) + pointer.x * 0.45,
-      0,
-    );
+    model.rotation.set(0.1 + drag.pitch, -0.85 + drag.yaw, 0);
     renderer.render(scene, camera);
   }
 
@@ -587,8 +583,7 @@ export function createProductScene(
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     time += dt;
-    pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 3);
-    pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 3);
+    drag.step(dt, now);
     frame();
     if (visible && !document.hidden) raf = requestAnimationFrame(loop);
   }
@@ -599,12 +594,11 @@ export function createProductScene(
     raf = requestAnimationFrame(loop);
   }
 
-  const onPointer = (ev: PointerEvent) => {
-    if (ev.pointerType !== 'mouse') return;
-    pointer.tx = (ev.clientX / innerWidth) * 2 - 1;
-    pointer.ty = (ev.clientY / innerHeight) * 2 - 1;
-  };
-  if (animate) addEventListener('pointermove', onPointer, { passive: true });
+  // drag to turn it all the way round (src/scripts/drag-rotate.ts)
+  const drag = dragRotate(canvas.parentElement!, {
+    spin: animate ? 0.25 : 0,
+    onDrag: () => (animate ? start() : frame()),
+  });
 
   const resize = new ResizeObserver(() => {
     layout();
@@ -628,7 +622,7 @@ export function createProductScene(
       cancelAnimationFrame(raf);
       resize.disconnect();
       io.disconnect();
-      removeEventListener('pointermove', onPointer);
+      drag.dispose();
       document.removeEventListener('visibilitychange', onVisibility);
       scene.traverse((o) => {
         const mesh = o as Mesh;
