@@ -188,6 +188,155 @@ function braidTexture(): CanvasTexture {
   return t;
 }
 
+/**
+ * The center strap with the Nev mark, repeated on the back panel (Nev, 29 November 2026): a copy
+ * turned half round (so the mark reads from behind) and laid on the back of the center panel. The
+ * rubber badge under the front strap is a separate part and is not repeated.
+ */
+function backStrap(root: Group) {
+  let strap: Mesh | undefined;
+  root.traverse((o) => {
+    if (o.name.startsWith('plecak_pasek') && (o as Mesh).isMesh) strap = o as Mesh;
+  });
+  if (!strap?.parent) return;
+  const back = strap.clone();
+  back.name = 'plecak_pasek_back';
+  back.rotation.y += Math.PI;
+  back.position.z = -Number(new URLSearchParams(location.search).get('bz') ?? 0.0055);
+  strap.parent.add(back);
+}
+
+/**
+ * The zip removed from the front panel leaves its channel in the fabric (Nev, 29 November 2026).
+ * A local Laplacian smoothing fills it: vertices near the channel move toward the average of their
+ * neighbors, strongest in the middle and fading out, positions and normals alike, so the panel
+ * reads as one smooth surface. `?dent=0` shows the original; `?dent=x,y,r` moves the area.
+ */
+function fillZipChannel(root: Group) {
+  const q = new URLSearchParams(location.search).get('dent');
+  if (q === '0') return;
+  const [cx, cy, R] = (q ?? '-0.115,-0.036,0.04').split(',').map(Number);
+  let panel: Mesh | undefined;
+  root.traverse((o) => {
+    if (o.name.startsWith('plecak_baza_front') && (o as Mesh).isMesh) panel = o as Mesh;
+  });
+  const geo = panel?.geometry;
+  if (!geo?.index) return;
+  const pos = geo.attributes.position;
+  const nrm = geo.attributes.normal;
+  const idx = geo.index.array;
+  // the area: an ellipse, taller than wide (the channel ran up and down)
+  const weight = new Float32Array(pos.count);
+  const inside: number[] = [];
+  for (let i = 0; i < pos.count; i++) {
+    const dx = (pos.getX(i) - cx) / R;
+    const dy = (pos.getY(i) - cy) / (R * 1.8);
+    const d = Math.hypot(dx, dy);
+    if (d < 1) {
+      weight[i] = 1 - smoothstep(Math.max(0, (d - 0.45) / 0.55));
+      inside.push(i);
+    }
+  }
+  if (!inside.length) return;
+  // vertices at the same place (UV seams) move as one
+  const key = (i: number) =>
+    `${pos.getX(i).toFixed(5)},${pos.getY(i).toFixed(5)},${pos.getZ(i).toFixed(5)}`;
+  const twins = new Map<string, number[]>();
+  for (const i of inside) {
+    const k = key(i);
+    (twins.get(k) ?? twins.set(k, []).get(k)!).push(i);
+  }
+  const nb = new Map<number, Set<number>>();
+  const inSet = new Set(inside);
+  for (let t = 0; t < idx.length; t += 3) {
+    const tri = [idx[t], idx[t + 1], idx[t + 2]];
+    for (const a of tri) {
+      if (!inSet.has(a)) continue;
+      const set = nb.get(a) ?? nb.set(a, new Set()).get(a)!;
+      for (const b of tri) if (b !== a) set.add(b);
+    }
+  }
+  const P = new Float32Array(pos.array as Float32Array);
+  const N = new Float32Array(nrm.array as Float32Array);
+  // the slit itself: edges with one triangle (by position, so UV seams don't count) are the
+  // hole's rim; stitch it shut by pulling the rim onto its centerline (x), row by row (y)
+  const edgeCount = new Map<string, number[]>();
+  for (let t = 0; t < idx.length; t += 3) {
+    const tri = [idx[t], idx[t + 1], idx[t + 2]];
+    if (!tri.some((v) => inSet.has(v))) continue;
+    for (let e = 0; e < 3; e++) {
+      const a = tri[e];
+      const b = tri[(e + 1) % 3];
+      const ka = key(a);
+      const kb = key(b);
+      const k = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+      (edgeCount.get(k) ?? edgeCount.set(k, []).get(k)!).push(a, b);
+    }
+  }
+  const rim = new Set<number>();
+  for (const vs of edgeCount.values())
+    if (vs.length === 2) for (const v of vs) if (inSet.has(v) && weight[v] > 0.5) rim.add(v);
+  if (rim.size >= 4) {
+    const rows = new Map<number, number[]>();
+    for (const v of rim) {
+      const r = Math.round(P[v * 3 + 1] / 0.004);
+      (rows.get(r) ?? rows.set(r, []).get(r)!).push(v);
+    }
+    const allX = [...rim].map((v) => P[v * 3]);
+    const midX = allX.reduce((a, b) => a + b, 0) / allX.length;
+    for (const vs of rows.values()) {
+      const z = vs.reduce((a, v) => a + P[v * 3 + 2], 0) / vs.length;
+      for (const v of vs) {
+        P[v * 3] = midX;
+        P[v * 3 + 2] = z;
+      }
+    }
+  }
+  for (let it = 0; it < 60; it++) {
+    const nextP = new Float32Array(P);
+    const nextN = new Float32Array(N);
+    for (const i of inside) {
+      const set = nb.get(i);
+      if (!set?.size) continue;
+      const avg = [0, 0, 0, 0, 0, 0];
+      for (const j of set)
+        for (let c = 0; c < 3; c++) {
+          avg[c] += P[j * 3 + c];
+          avg[c + 3] += N[j * 3 + c];
+        }
+      const w = weight[i] * 0.6;
+      for (let c = 0; c < 3; c++) {
+        nextP[i * 3 + c] += (avg[c] / set.size - P[i * 3 + c]) * w;
+        nextN[i * 3 + c] += (avg[c + 3] / set.size - N[i * 3 + c]) * w;
+      }
+    }
+    // seam twins share one result
+    for (const group of twins.values()) {
+      if (group.length < 2) continue;
+      const m = [0, 0, 0, 0, 0, 0];
+      for (const i of group)
+        for (let c = 0; c < 3; c++) {
+          m[c] += nextP[i * 3 + c];
+          m[c + 3] += nextN[i * 3 + c];
+        }
+      for (const i of group)
+        for (let c = 0; c < 3; c++) {
+          nextP[i * 3 + c] = m[c] / group.length;
+          nextN[i * 3 + c] = m[c + 3] / group.length;
+        }
+    }
+    P.set(nextP);
+    N.set(nextN);
+  }
+  for (const i of inside) {
+    pos.setXYZ(i, P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
+    const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1;
+    nrm.setXYZ(i, N[i * 3] / l, N[i * 3 + 1] / l, N[i * 3 + 2] / l);
+  }
+  pos.needsUpdate = true;
+  nrm.needsUpdate = true;
+}
+
 function rebrand(root: Group) {
   root.traverse((o) => {
     // the H mark (its geometry, and its outline stitched into plecak_nitka), and the printed
@@ -309,6 +458,24 @@ export function createWingScene(
       const root = gltf.scene;
       rebrand(root);
       flattenHoles(root);
+      backStrap(root);
+      fillZipChannel(root);
+      // ?debug: hand the scene to the console, for inspecting parts
+      if (new URLSearchParams(location.search).has('debug'))
+        Object.assign(window, {
+          __wing: {
+            root,
+            model,
+            camera,
+            renderer,
+            scene,
+            pose: (y: number, p = 0) => {
+              drag.yaw = y + 0.5;
+              drag.pitch = p;
+              frame();
+            },
+          },
+        });
       // normalize: centered, 2.4 units tall
       const box = new Box3().setFromObject(root);
       const size = box.getSize(new Vector3());
