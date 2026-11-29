@@ -44,16 +44,38 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
           </span>
           <span class="visually-hidden">Nev, {brand.tag}: home</span>
         </a>
-        <nav aria-label="Main">
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-nav"
+          aria-label="Menu"
+        >
+          <span class="menu-label" aria-hidden="true">
+            Menu
+          </span>
+          <span class="menu-icon" aria-hidden="true">
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+        <nav id="site-nav" class="site-nav" aria-label="Main">
           <ul>
-            {nav.map((item) => (
-              <li>
+            {nav.map((item, i) => (
+              <li style={`--i: ${i}`}>
                 <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+                  <span class="nav-n" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
                   {item.label}
                 </a>
               </li>
             ))}
           </ul>
+          <div class="nav-foot" aria-hidden="true">
+            <span>{brand.motto}</span>
+            {brand.email && <span>{brand.email}</span>}
+          </div>
         </nav>
       </div>
     </header>
@@ -90,6 +112,31 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 </html>
 
 <script>
+  // the phone menu: open and close, Escape, links, and back to the desktop layout
+  const header = document.querySelector<HTMLElement>('.site-header')!;
+  const toggle = header.querySelector<HTMLButtonElement>('.menu-toggle')!;
+  const navEl = header.querySelector<HTMLElement>('.site-nav')!;
+  const setMenu = (open: boolean, focusBack = false) => {
+    header.classList.toggle('open', open);
+    document.documentElement.classList.toggle('menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    const text = toggle.querySelector('.menu-label');
+    if (text) text.textContent = open ? 'Close' : 'Menu';
+    if (open) navEl.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+    else if (focusBack) toggle.focus();
+  };
+  toggle.addEventListener('click', () => setMenu(!header.classList.contains('open')));
+  navEl.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setMenu(false);
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('open')) setMenu(false, true);
+  });
+  matchMedia('(min-width: 48.001rem)').addEventListener('change', (m) => {
+    if (m.matches) setMenu(false);
+  });
+
   // sections rise into view once; the hero has its own scroll story
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const targets = document.querySelectorAll<HTMLElement>('main > section:not(.hero) > .wrap');
@@ -211,7 +258,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     text-transform: uppercase;
     color: var(--signal-text);
   }
-  nav ul {
+  .site-nav ul {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 1.5rem;
@@ -219,19 +266,166 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     margin: 0;
     padding: 0;
   }
-  nav a {
+  .site-nav a {
     font-size: var(--step--1);
     text-decoration: none;
     color: var(--ink-muted);
   }
-  nav a:hover,
-  nav a[aria-current='page'] {
+  .site-nav a:hover,
+  .site-nav a[aria-current='page'] {
     color: var(--ink);
   }
-  nav a[aria-current='page'] {
+  .site-nav a[aria-current='page'] {
     text-decoration: underline;
     text-decoration-color: var(--signal);
     text-underline-offset: 0.4em;
+  }
+  .nav-n,
+  .nav-foot,
+  .menu-toggle {
+    display: none;
+  }
+
+  /* phones: a menu button and a full-height panel under the header (with JS; without it the
+     links simply wrap) */
+  @media (max-width: 48rem) {
+    :global(.js) .bar {
+      flex-wrap: nowrap;
+    }
+    :global(.js) .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-right: -0.5rem;
+      padding: 0.5rem;
+      background: none;
+      border: 0;
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+    .menu-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .menu-icon {
+      position: relative;
+      width: 1.4rem;
+      height: 0.75rem;
+    }
+    .menu-icon span {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1.5px;
+      background: currentColor;
+      transition:
+        transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+        top 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .menu-icon span:first-child {
+      top: 0;
+    }
+    .menu-icon span:last-child {
+      top: calc(100% - 1.5px);
+    }
+    .menu-toggle[aria-expanded='true'] .menu-icon span {
+      top: calc(50% - 0.75px);
+    }
+    .menu-toggle[aria-expanded='true'] .menu-icon span:first-child {
+      transform: rotate(45deg);
+    }
+    .menu-toggle[aria-expanded='true'] .menu-icon span:last-child {
+      transform: rotate(-45deg);
+    }
+
+    /* the header's backdrop-filter makes it the containing block: absolute from its bottom */
+    :global(.js) .site-nav {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      height: calc(100dvh - var(--header-h, 4rem));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2rem var(--gutter) calc(2rem + env(safe-area-inset-bottom));
+      background: var(--bg);
+      /* covers the strip a mobile browser's toolbar can leave under 100dvh */
+      box-shadow: 0 50vh 0 var(--bg);
+      border-top: 1px solid var(--line);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-0.5rem);
+      transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        visibility 0s linear 0.3s;
+    }
+    :global(.js) .site-header.open .site-nav {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
+    }
+    :global(.js) .site-nav ul {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 0;
+      border-top: 1px solid var(--line);
+    }
+    :global(.js) .site-nav li {
+      border-bottom: 1px solid var(--line);
+      opacity: 0;
+      transform: translateY(0.75rem);
+      transition:
+        opacity 0.4s ease calc(0.05s * var(--i)),
+        transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.05s * var(--i));
+    }
+    :global(.js) .site-header.open .site-nav li {
+      opacity: 1;
+      transform: none;
+    }
+    :global(.js) .site-nav a {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      padding: 1.1rem 0;
+      font-size: var(--step-2);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    :global(.js) .site-nav a[aria-current='page'] .nav-n {
+      color: var(--signal-text);
+    }
+    :global(.js) .nav-n {
+      display: inline;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      color: var(--ink-faint);
+    }
+    :global(.js) .nav-foot {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+  }
+  :global(html.menu-open) {
+    overflow: hidden;
   }
   main:focus {
     outline: none;
