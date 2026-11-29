@@ -1,4 +1,5 @@
 ---
+import { brand } from '@/data/brand';
 /**
  * A technical drawing of one product group, on a drawing sheet: fine strokes, the signal red for
  * one detail, faint dimension lines, a title block. Lines with class "ln" draw themselves when the
@@ -170,7 +171,7 @@ const holes = Array.from({ length: 6 }, (_, i) => {
     )}
   </svg>
   <figcaption class="block">
-    <span>SU6</span>
+    <span>{brand.name}</span>
     <span>DWG {no}</span>
     <span>{title}</span>
   </figcaption>

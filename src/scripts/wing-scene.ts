@@ -72,7 +72,7 @@ const marks: Record<string, () => HTMLCanvasElement> = {
     nev(g, 40, 22, 170, '#f2f2f2');
     g.fillStyle = '#f2f2f2';
     g.font = '600 20px ui-monospace, Menlo, monospace';
-    g.fillText('SU6  №', 20, 120);
+    g.fillText('NEV  №', 20, 120);
     g.fillRect(16, 140, 218, 70);
     return c;
   },
@@ -588,7 +588,19 @@ function rebrand(root: Group) {
 
 export function createWingScene(
   canvasEl: HTMLCanvasElement,
-  { animate, onError }: { animate: boolean; onError?: () => void },
+  {
+    animate,
+    onError,
+    onProgress,
+    onReady,
+  }: {
+    animate: boolean;
+    onError?: () => void;
+    /** 0–1 while the model downloads */
+    onProgress?: (f: number) => void;
+    /** the first frame with the model is on screen */
+    onReady?: () => void;
+  },
 ) {
   const renderer = new WebGLRenderer({ canvas: canvasEl, antialias: true, alpha: true });
   renderer.setClearColor(0x000000, 0);
@@ -669,8 +681,12 @@ export function createWingScene(
       draco.dispose();
       frame();
       start();
+      onReady?.();
     },
-    undefined,
+    (ev) => {
+      // the file is 22 MB; without a length (no Content-Length) the bar just waits
+      if (ev.lengthComputable && ev.total) onProgress?.(ev.loaded / ev.total);
+    },
     () => {
       draco.dispose();
       onError?.();
