@@ -1,23 +1,80 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
+/* the materials (brief, section 5): where we use them, and one well-known property each */
 const materials = [
-  ['Carbon fiber', 'Backplates, special accessories'],
-  ['Aluminum 6061 / 7075', 'Backplates, connecting parts'],
-  ['Titanium', 'Hardware, connecting parts'],
-  ['Delrin (POM)', 'Small technical accessories'],
-  ['Neoprene', 'Wet boots, drysuit boots'],
-  ['Cordura and technical textiles', 'Bags, pockets, protective products'],
-  ['Recycled nylon and polyester', 'Harnesses, bags, pockets'],
+  {
+    sym: 'CF',
+    name: 'Carbon fiber',
+    use: 'Backplates, special accessories',
+    trait: 'Stiff and light, with the weave of the material as its finish.',
+    swatch: 'carbon',
+  },
+  {
+    sym: 'Al',
+    name: 'Aluminum 6061 / 7075',
+    use: 'Backplates, connecting parts',
+    trait: '6061 resists corrosion and machines cleanly; 7075 where strength matters most.',
+    swatch: 'aluminum',
+  },
+  {
+    sym: 'Ti',
+    name: 'Titanium',
+    use: 'Hardware, connecting parts',
+    trait: 'Strong, light and practically untouched by seawater.',
+    swatch: 'titanium',
+  },
+  {
+    sym: 'POM',
+    name: 'Delrin',
+    use: 'Small technical accessories',
+    trait: 'Tough and low-friction, stable in water, machined to tight tolerances.',
+    swatch: 'delrin',
+  },
+  {
+    sym: 'CR',
+    name: 'Neoprene',
+    use: 'Wet boots, drysuit boots',
+    trait: 'Insulates and stretches: the base of every wet boot.',
+    swatch: 'neoprene',
+  },
+  {
+    sym: 'PA',
+    name: 'Cordura and technical textiles',
+    use: 'Bags, pockets, protective products',
+    trait: 'Abrasion-resistant nylon for bags that live on boats.',
+    swatch: 'cordura',
+  },
+  {
+    sym: 'rPA',
+    name: 'Recycled nylon and polyester',
+    use: 'Harnesses, bags, pockets',
+    trait: 'Nylon and polyester given a second life.',
+    swatch: 'recycled',
+  },
+  {
+    sym: 'gPA',
+    name: 'Ghost-net nylon',
+    use: 'Harnesses, bags, pockets',
+    trait: 'Recovered fishing nets, sorted by polymer and remade. Being planned.',
+    swatch: 'ghostnet',
+    planned: true,
+  },
 ];
 
 const levels = [
-  ['Studio', 'Prototyping, assembly, textile products and small parts.'],
-  ['Small workshop', 'CNC machining, cutting, sewing and finishing.'],
-  [
-    'Production partners',
-    'Carbon fiber composites, titanium machining, polymer recycling and custom weaving.',
-  ],
+  {
+    title: 'Studio',
+    text: 'Prototyping, assembly, textile products and small parts.',
+  },
+  {
+    title: 'Small workshop',
+    text: 'CNC machining, cutting, sewing and finishing.',
+  },
+  {
+    title: 'Production partners',
+    text: 'Carbon fiber composites, titanium machining, polymer recycling and custom weaving.',
+  },
 ];
 ---
 
@@ -25,11 +82,11 @@ const levels = [
   title="Engineering"
   description="The materials we work with and how our equipment is made: from prototype to specialist production partners."
 >
-  <section>
-    <div class="wrap prose">
+  <section class="intro">
+    <div class="wrap">
       <p class="label">Engineering</p>
       <h1>Materials first</h1>
-      <p class="muted">
+      <p class="lead">
         A piece of diving equipment is only as good as what it is made of and how it is made. We
         choose each material for the job it does.
       </p>
@@ -38,52 +95,315 @@ const levels = [
 
   <section>
     <div class="wrap">
-      <h2>Materials</h2>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Material</th>
-            <th scope="col">Where we use it</th>
-          </tr>
-        </thead>
-        <tbody>
-          {materials.map(([m, use]) => (
-            <tr>
-              <td>{m}</td>
-              <td class="muted">{use}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div class="head">
+        <p class="label">01 / Materials</p>
+        <h2>Each material, for a reason</h2>
+      </div>
+      <ul class="table">
+        {materials.map((m, i) => (
+          <li class="cell">
+            <div class={`swatch ${m.swatch}`} aria-hidden="true" />
+            <div class="cell-top">
+              <span class="sym">{m.sym}</span>
+              <span class={`label ${m.planned ? 'planned' : ''}`}>
+                {m.planned ? 'In planning' : String(i + 1).padStart(2, '0')}
+              </span>
+            </div>
+            <h3>{m.name}</h3>
+            <p class="trait">{m.trait}</p>
+            <p class="use label">{m.use}</p>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
   <section>
     <div class="wrap">
-      <h2>How it is made</h2>
-      <p class="muted prose">
-        We don't have to make everything ourselves. We own the design, the quality control and the
-        brand; specialist work goes to trusted partners.
-      </p>
-      <div class="grid">
-        {levels.map(([title, text], i) => (
-          <div>
-            <p class="label">Level {i + 1}</p>
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </div>
-        ))}
+      <div class="head">
+        <p class="label">02 / Production</p>
+        <h2>How it is made</h2>
+        <p class="muted measure">
+          We don't have to make everything ourselves. We own the design, the quality control and the
+          brand; specialist work goes to trusted partners.
+        </p>
       </div>
+      <ol class="steps">
+        {levels.map((l, i) => (
+          <li>
+            <span class="node" aria-hidden="true" />
+            <p class="label">Level {i + 1}</p>
+            <h3>{l.title}</h3>
+            <p class="muted">{l.text}</p>
+          </li>
+        ))}
+      </ol>
+      <ul class="owned" aria-label="What stays with us">
+        <li>Design</li>
+        <li>Product development</li>
+        <li>Quality control</li>
+      </ul>
     </div>
   </section>
 
-  <section>
-    <div class="wrap prose">
-      <h2>Tested in the water</h2>
-      <p>
-        Reliability and durability are not claims we can make from a drawing. Every product goes
-        through real diving before it goes into production.
+  <section class="closing">
+    <div class="wrap">
+      <p class="label">03 / Testing</p>
+      <p class="statement">
+        Reliability is not a claim we can make from a drawing.
+        <span>Every product goes through real diving before it goes into production.</span>
       </p>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .intro h1 {
+    margin-top: 1.25rem;
+    font-size: clamp(2.8rem, 2rem + 4vw, 6rem);
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+    max-width: 40rem;
+    line-height: 1.5;
+  }
+  .head {
+    margin-bottom: 2.5rem;
+  }
+  .head h2 {
+    margin-top: 0.75rem;
+  }
+  .measure {
+    max-width: 40rem;
+  }
+
+  /* the materials, as a table of elements */
+  .table {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+  .cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 1.25rem 1.25rem 1.4rem;
+    min-height: 19rem;
+    overflow: hidden;
+    transition: background-color 0.35s ease;
+  }
+  .cell:hover {
+    background: var(--surface);
+  }
+  .swatch {
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 46%;
+    aspect-ratio: 1;
+    opacity: 0.55;
+    mask-image: radial-gradient(circle at 100% 0, #000 30%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle at 100% 0, #000 30%, transparent 72%);
+    transition: opacity 0.35s ease;
+  }
+  .cell:hover .swatch {
+    opacity: 0.9;
+  }
+  /* material samples, drawn in CSS */
+  .carbon {
+    background:
+      repeating-linear-gradient(45deg, #2b3036 0 4px, #14171a 4px 8px),
+      repeating-linear-gradient(-45deg, #20252a 0 4px, #0e1012 4px 8px);
+    background-blend-mode: lighten;
+  }
+  .aluminum {
+    background:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
+      linear-gradient(135deg, #8d949b, #c9ced3 45%, #7b828a);
+  }
+  .titanium {
+    background: linear-gradient(135deg, #5d6066, #a3a7ad 40%, #6e6a74 70%, #4c5058);
+  }
+  .delrin {
+    background:
+      radial-gradient(circle at 30% 30%, rgb(255 255 255 / 0.12), transparent 60%), #ece9e2;
+  }
+  .neoprene {
+    background:
+      radial-gradient(circle, #2c3036 1px, transparent 1.5px) 0 0 / 5px 5px,
+      #15181b;
+  }
+  .cordura {
+    background:
+      repeating-linear-gradient(0deg, #2b2f35 0 2px, #1a1d21 2px 4px),
+      repeating-linear-gradient(90deg, #30353b 0 2px, #1a1d21 2px 4px);
+    background-blend-mode: lighten;
+  }
+  .ghostnet {
+    background:
+      repeating-linear-gradient(45deg, transparent 0 9px, #3f6f66 9px 10px),
+      repeating-linear-gradient(-45deg, transparent 0 9px, #3f6f66 9px 10px), #0f1e2a;
+  }
+  .planned {
+    color: var(--signal-text);
+  }
+  .aluminum,
+  .titanium,
+  .delrin {
+    filter: brightness(0.7) saturate(0.8);
+  }
+  .recycled {
+    background:
+      repeating-linear-gradient(0deg, #1f3a35 0 2px, #14211f 2px 4px),
+      repeating-linear-gradient(90deg, #2b4c45 0 2px, #14211f 2px 4px);
+    background-blend-mode: lighten;
+  }
+  .cell-top {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .sym {
+    font-size: clamp(2.6rem, 2rem + 2vw, 3.6rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .cell h3 {
+    position: relative;
+    font-size: var(--step-0);
+    margin: auto 0 0.5rem;
+    padding-top: 3rem;
+  }
+  .trait {
+    position: relative;
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    margin: 0 0 1rem;
+  }
+  .use {
+    position: relative;
+    margin: 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.68rem;
+  }
+
+  /* production: three levels on one line */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  @media (min-width: 52rem) {
+    .steps::before {
+      /* the line through the three nodes, drawn when the section rises into view */
+      content: '';
+      position: absolute;
+      top: 0.45rem;
+      left: 0.45rem;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--signal), var(--line) 60%);
+      transform-origin: left;
+      transform: scaleX(var(--drawn, 1));
+      transition: transform 1.6s cubic-bezier(0.6, 0, 0.2, 1) 0.3s;
+    }
+    :global(.reveal) .steps::before {
+      --drawn: 0;
+    }
+    :global(.reveal.in) .steps::before {
+      --drawn: 1;
+    }
+  }
+  .steps li {
+    position: relative;
+  }
+  .node {
+    display: block;
+    position: relative;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    border: 1px solid var(--ink-muted);
+    background: var(--bg);
+    margin-bottom: 1.5rem;
+  }
+  .steps li:first-child .node {
+    border-color: var(--signal);
+    background: var(--signal);
+  }
+  .steps h3 {
+    margin: 0.5rem 0;
+  }
+  .owned {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 3rem 0 0;
+    padding: 0;
+  }
+  .owned::before {
+    content: 'Stays with us';
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding: 0.35rem 0.6rem 0.35rem 0;
+  }
+  .owned li {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 0.35rem 0.6rem;
+  }
+
+  /* testing: one statement */
+  .closing {
+    padding-block: clamp(5rem, 3rem + 8vw, 10rem);
+  }
+  .statement {
+    margin: 1.5rem 0 0;
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.8rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+  .statement span {
+    display: block;
+    margin-top: 1.5rem;
+    max-width: 34rem;
+    font-size: var(--step-1);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  .statement::before {
+    content: '';
+    display: block;
+    width: 3rem;
+    height: 2px;
+    background: var(--signal);
+    margin-bottom: 1.5rem;
+  }
+</style>
