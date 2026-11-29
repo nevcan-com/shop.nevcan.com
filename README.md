@@ -28,21 +28,27 @@ npm run format        # Prettier
 The brand name, tagline, status line, email and the pre-launch switch are all in
 `src/data/brand.ts`.
 
+## State
+
+Live but unlisted since 29 November 2026: GitHub Pages (source: GitHub Actions) serves
+https://shop.nevcan.com, and with `prelaunch: true` every page is `noindex` and robots.txt
+disallows crawling. Anyone with the link can open it; search engines don't list it.
+
 ## Stand-ins
 
 - **Brand name:** `SU6` is a working name, not decided.
-- **Favicon:** a placeholder mark, not a logo.
-- **Copy:** every page is a draft from the brief, waiting for Nev's review.
+- **Logo:** the Nev logo with a "shop" tag (its dot in the signal red), until the brand has its
+  own mark.
 
 ## Before launch
 
 - [ ] Homepage hero: the Kevlar wing is based on Halcyon's Era wing model, used with Halcyon's
-      permission (29 November 2026; see CREDITS.md). Nev takes responsibility; if
-      Halcyon asks, delete `public/models/wing.glb` and the hero falls back to our own scene.
+      permission (29 November 2026; see CREDITS.md). Nev takes responsibility; if Halcyon asks,
+      delete `public/models/wing.glb` and the hero falls back to our own scene.
 - [ ] Brand name decided (trademark and domain checked) and set in `src/data/brand.ts`
-- [ ] Every "To write" box filled: founder's story (About), location (About), email (Contact)
+- [x] Every "To write" box filled (none left; the brand names no country or city)
 - [ ] Copy approved page by page
-- [ ] Logo and favicon
-- [ ] `prelaunch: false` (drops the draft bar, `noindex` and the `Disallow` in robots.txt), then
-      add a sitemap
-- [ ] Repository public, Pages and the `shop` DNS record checked (`nev-docs/docs/hosting.md`)
+- [ ] The brand's own logo and favicon
+- [ ] `prelaunch: false` (drops `noindex` and the `Disallow` in robots.txt), then add a sitemap
+- [x] Repository public, Pages (GitHub Actions) and the `shop` DNS record working; "Protect main"
+      ruleset and the standard repository settings applied
