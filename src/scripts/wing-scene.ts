@@ -1,0 +1,401 @@
+/**
+ * The homepage hero: the Kevlar wing. Based on Halcyon's Era wing 3D model, used with Halcyon's
+ * permission (29 November 2026; nev-docs/docs/shop/decisions.md, CREDITS.md) and
+ * changed at load time, the file itself untouched: Halcyon's marks replaced by the Nev mark, the
+ * side prints and zips removed, flat-bottomed center holes, a dark grey Kevlar fabric
+ * (kevlar.ts) and a braided carbon LP hose.
+ * Loaded by SceneHero (mode "product"); if the model fails to load, `onError` lets it fall back
+ * to our own product scene.
+ */
+import {
+  ACESFilmicToneMapping,
+  Box3,
+  CanvasTexture,
+  DirectionalLight,
+  Group,
+  HemisphereLight,
+  Mesh,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  PMREMGenerator,
+  Scene,
+  RepeatWrapping,
+  SRGBColorSpace,
+  Vector3,
+  WebGLRenderer,
+  type Material,
+} from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { kevlar } from '@/scripts/kevlar';
+import { dragRotate } from '@/scripts/drag-rotate';
+
+export const label = 'Kevlar wing';
+
+const NEV = 'M350 283 533 485V283M624 283h159M624 384h159M624 485h159M874 283v202l183-202';
+const RED = '#d7322b';
+
+function nev(g: CanvasRenderingContext2D, x: number, y: number, w: number, stroke: string) {
+  const s = w / 771;
+  g.save();
+  g.translate(x, y);
+  g.scale(s, s);
+  g.translate(-316, -253);
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  g.lineWidth = 40;
+  g.strokeStyle = stroke;
+  g.stroke(new Path2D(NEV));
+  g.fillStyle = RED;
+  g.beginPath();
+  g.arc(353, 478, 27, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+}
+
+function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return [c, c.getContext('2d')!];
+}
+
+/* the model's four marks, redrawn at the original sizes and orientations (by material name) */
+const marks: Record<string, () => HTMLCanvasElement> = {
+  'plakietka gumowa': () => {
+    const [c, g] = canvas(250, 232);
+    g.fillStyle = '#111';
+    g.fillRect(0, 0, 250, 232);
+    nev(g, 40, 22, 170, '#f2f2f2');
+    g.fillStyle = '#f2f2f2';
+    g.font = '600 20px ui-monospace, Menlo, monospace';
+    g.fillText('SU6  №', 20, 120);
+    g.fillRect(16, 140, 218, 70);
+    return c;
+  },
+  'Pas parciany HALCYON': () => {
+    const [c, g] = canvas(2255, 2042);
+    g.fillStyle = '#1b1b1b';
+    g.fillRect(0, 0, 2255, 2042);
+    nev(g, 700, 830, 860, '#ffffff');
+    return c;
+  },
+};
+
+/* ---------- Kevlar (src/scripts/kevlar.ts) ---------- */
+
+/** tiles of the weave across the model's UV space (tune: more = finer tows) */
+const KEVLAR_REPEAT = Number(new URLSearchParams(location.search).get('kr') ?? 2);
+
+const KEVLAR_MATERIALS = ['tekstura bazowa front', 'tekstura bazowa tyl', 'tekstura czarna'];
+
+/* ---------- flat-bottomed center holes (Nev, 29 November 2026) ---------- */
+
+/**
+ * The two center holes end in a round arc at the bottom. Around each hole's lower half, a smooth
+ * radial field pushes that arc out onto a squircle: a flat bottom with rounded corners. The
+ * fabric (front and back panels) and the piping move together and the field fades out away from
+ * the edge, so nothing tears. Holes lie in the model's xy plane, mirrored in x.
+ * `?flat=0` shows the original; `?sq=` sets the squareness (default 4).
+ */
+const HOLE_PARTS = /^plecak_(baza_front|baza_tyl|lamowka_otworow)/;
+
+function flattenHoles(root: Group) {
+  const q = new URLSearchParams(location.search);
+  if (q.get('flat') === '0') return;
+  const n = Number(q.get('sq') ?? 4);
+  let piping: Mesh | undefined;
+  root.traverse((o) => {
+    if (o.name.startsWith('plecak_lamowka_otworow') && (o as Mesh).isMesh) piping = o as Mesh;
+  });
+  if (!piping) return;
+  // the hole's lower half as an ellipse: measured from the piping
+  const pos = piping.geometry.attributes.position;
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  for (let i = 0; i < pos.count; i++) {
+    const ax = Math.abs(pos.getX(i));
+    x0 = Math.min(x0, ax);
+    x1 = Math.max(x1, ax);
+    y0 = Math.min(y0, pos.getY(i));
+    y1 = Math.max(y1, pos.getY(i));
+  }
+  const cx = (x0 + x1) / 2;
+  const hw = (x1 - x0) / 2;
+  const yc = (y0 + y1) / 2; // the hole's middle: below it, the arc
+  const ry = yc - y0;
+  const BELOW = 0.11;
+  const ABOVE = 0.03;
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh || !HOLE_PARTS.test(o.name)) return;
+    const g = mesh.geometry.attributes.position;
+    for (let i = 0; i < g.count; i++) {
+      const x = g.getX(i);
+      const y = g.getY(i);
+      const u = (Math.abs(x) - cx) / hw;
+      if (Math.abs(u) > 1.3 || y > yc) continue;
+      // the arc's edge at this |u| (ellipse) and where it should be (squircle)
+      const au = Math.min(Math.abs(u), 1);
+      const ve = Math.sqrt(1 - au * au);
+      const vs = Math.pow(1 - Math.pow(au, n), 1 / n);
+      const edge = yc - ve * ry;
+      // a translation down, largest at the edge, fading to nothing below it and up the sides
+      const side = Math.abs(u) > 0.88 ? 1 - smoothstep((Math.abs(u) - 0.88) / 0.4) : 1;
+      const shift = -(vs - ve) * ry * side;
+      const d = y - edge;
+      const w = d < 0 ? 1 - smoothstep(-d / BELOW) : 1 - smoothstep(d / ABOVE);
+      if (w > 0) g.setY(i, y + shift * w);
+    }
+    g.needsUpdate = true;
+    mesh.geometry.computeBoundingBox();
+    mesh.geometry.computeBoundingSphere();
+  });
+}
+
+function smoothstep(t: number) {
+  const k = Math.min(1, Math.max(0, t));
+  return k * k * (3 - 2 * k);
+}
+
+/** a braided carbon sleeve: 2×2 twill tows with strong light on their crowns, for a thin hose */
+function braidTexture(): CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#0c0d0f';
+  g.fillRect(0, 0, 128, 128);
+  const tow = 16;
+  for (let y = 0; y < 128 / tow; y++)
+    for (let x = 0; x < 128 / tow; x++) {
+      const horizontal = Math.floor((x + y) / 2) % 2 === 0;
+      const grad = horizontal
+        ? g.createLinearGradient(0, y * tow, 0, (y + 1) * tow)
+        : g.createLinearGradient(x * tow, 0, (x + 1) * tow, 0);
+      grad.addColorStop(0, '#16181b');
+      grad.addColorStop(0.5, '#5f656d');
+      grad.addColorStop(1, '#14161a');
+      g.fillStyle = grad;
+      g.fillRect(x * tow + 1, y * tow + 1, tow - 2, tow - 2);
+    }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.anisotropy = 16;
+  return t;
+}
+
+function rebrand(root: Group) {
+  root.traverse((o) => {
+    // the H mark (its geometry, and its outline stitched into plecak_nitka), and the printed
+    // side marks: the text on the left, the logo on the right; and the zips with their slider,
+    // tape and stitching (Nev, 29 November 2026)
+    if (
+      /logo_H|^plecak_nitka|^plecak_baza_napis_(lewy|prawy)|^plecak_ekspres|^plecak_lamowka_ekspresy/.test(
+        o.name,
+      )
+    )
+      o.visible = false;
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    // the low-pressure hose beside the corrugated one, in a color of its own (Nev, 29 November 2026); its own
+    // material, so nothing else that shares the black rubber changes; metal ends and cap untouched
+    if (/^inflator_mala_rurka/.test(o.name) && !Array.isArray(mesh.material)) {
+      const hose = (mesh.material as MeshStandardMaterial).clone();
+      // ?hose= carbon | navy | graphite | titanium | sand (default carbon)
+      const HOSE: Record<string, [string, number]> = {
+        navy: ['#1d3454', 0.5],
+        graphite: ['#4a4e54', 0.55],
+        titanium: ['#8d939a', 0.45],
+        sand: ['#b9ab8c', 0.6],
+      };
+      const q = new URLSearchParams(location.search);
+      const choice = q.get('hose') ?? 'carbon';
+      if (choice === 'carbon') {
+        // a braided carbon sleeve, tiled along the hose (?hr=along,around: u runs along it)
+        const [ru, rv] = (q.get('hr') ?? '45,2').split(',').map(Number);
+        const tex = braidTexture();
+        tex.repeat.set(ru, rv);
+        hose.name = 'hose carbon';
+        hose.color.set('#ffffff');
+        hose.map = tex;
+        hose.roughness = 0.42;
+      } else {
+        const [hex, rough] = HOSE[choice] ?? HOSE.navy;
+        hose.name = 'hose color';
+        hose.color.set(hex);
+        hose.roughness = rough;
+      }
+      hose.metalness = 0;
+      hose.needsUpdate = true;
+      mesh.material = hose;
+      return;
+    }
+    if (!Array.isArray(mesh.material) && KEVLAR_MATERIALS.includes(mesh.material.name)) {
+      const old = mesh.material as MeshStandardMaterial;
+      mesh.material = kevlar(old, KEVLAR_REPEAT);
+      old.normalMap?.dispose();
+      old.dispose();
+      return;
+    }
+    for (const m of (Array.isArray(mesh.material)
+      ? mesh.material
+      : [mesh.material]) as Material[]) {
+      const std = m as MeshStandardMaterial;
+      const draw = marks[m.name];
+      if (!draw || !std.map) continue;
+      const old = std.map;
+      const t = new CanvasTexture(draw());
+      t.flipY = old.flipY;
+      t.colorSpace = SRGBColorSpace;
+      t.wrapS = old.wrapS;
+      t.wrapT = old.wrapT;
+      t.offset.copy(old.offset);
+      t.repeat.copy(old.repeat);
+      t.center.copy(old.center);
+      t.rotation = old.rotation;
+      t.channel = old.channel;
+      t.anisotropy = 8;
+      std.map = t;
+      std.needsUpdate = true;
+      old.dispose();
+    }
+  });
+}
+
+export function createWingScene(
+  canvasEl: HTMLCanvasElement,
+  { animate, onError }: { animate: boolean; onError?: () => void },
+) {
+  const renderer = new WebGLRenderer({ canvas: canvasEl, antialias: true, alpha: true });
+  renderer.setClearColor(0x000000, 0);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(dpr);
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  const scene = new Scene();
+  const pmrem = new PMREMGenerator(renderer);
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = env;
+  const key = new DirectionalLight('#fff4e6', 2.2);
+  key.position.set(3, 4, 5);
+  const rim = new DirectionalLight('#9fd6ff', 2.8);
+  rim.position.set(-4, 3, -3);
+  scene.add(key, rim, new HemisphereLight('#a9c4d6', '#0a1626', 0.4));
+
+  const camera = new PerspectiveCamera(28, 1, 0.01, 100);
+  camera.position.set(0, 0.1, 6.4);
+
+  const rig = new Group();
+  const model = new Group();
+  rig.add(model);
+  scene.add(rig);
+
+  let time = 0;
+  let last = performance.now();
+  let raf = 0;
+  let visible = true;
+  let aspect = 1;
+  let ready = false;
+
+  const draco = new DRACOLoader().setDecoderPath('/models/draco/');
+  new GLTFLoader().setDRACOLoader(draco).load(
+    '/models/wing.glb',
+    (gltf) => {
+      const root = gltf.scene;
+      rebrand(root);
+      flattenHoles(root);
+      // normalize: centered, 2.4 units tall
+      const box = new Box3().setFromObject(root);
+      const size = box.getSize(new Vector3());
+      const center = box.getCenter(new Vector3());
+      root.position.sub(center);
+      const holder = new Group();
+      holder.add(root);
+      holder.scale.setScalar(2.4 / size.y);
+      model.add(holder);
+      ready = true;
+      draco.dispose();
+      frame();
+      start();
+    },
+    undefined,
+    () => {
+      draco.dispose();
+      onError?.();
+    },
+  );
+
+  function layout() {
+    const w = canvasEl.clientWidth;
+    const h = canvasEl.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    aspect = w / h;
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+  }
+
+  function frame() {
+    const viewH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+    const viewW = viewH * aspect;
+    const wide = aspect > 1.1;
+    rig.scale.setScalar(Math.min(1.15, viewW / (wide ? 4.4 : 2.7), viewH / 3.0));
+    rig.position.set(wide ? viewW * 0.2 : 0, wide ? 0 : viewH * 0.24, 0);
+    model.rotation.set(0.06 + drag.pitch, -0.5 + drag.yaw, 0);
+    renderer.render(scene, camera);
+  }
+
+  function loop(now: number) {
+    raf = 0;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    time += dt;
+    drag.step(dt, now);
+    frame();
+    if (visible && !document.hidden) raf = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (!animate || !ready || raf || !visible || document.hidden) return;
+    last = performance.now();
+    raf = requestAnimationFrame(loop);
+  }
+
+  // drag to turn it all the way round (src/scripts/drag-rotate.ts)
+  const drag = dragRotate(canvasEl.parentElement!, {
+    spin: animate ? 0.25 : 0,
+    onDrag: () => (animate ? start() : ready && frame()),
+  });
+
+  const resize = new ResizeObserver(() => {
+    layout();
+    if (ready) frame();
+  });
+  resize.observe(canvasEl);
+  const io = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    start();
+  });
+  io.observe(canvasEl);
+  const onVisibility = () => start();
+  document.addEventListener('visibilitychange', onVisibility);
+  layout();
+
+  return {
+    dispose() {
+      cancelAnimationFrame(raf);
+      resize.disconnect();
+      io.disconnect();
+      drag.dispose();
+      document.removeEventListener('visibilitychange', onVisibility);
+      env.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+    },
+  };
+}

@@ -17,7 +17,5 @@ npm-debug.log*
 .DS_Store
 .claude/settings.local.json
 
-# private mockups: third-party assets, local only, never committed or published
+# the original wing model and the textures extracted from it (Halcyon's marks): local only
 private-mockup/
-public/private-mockup/
-src/private-mockup/

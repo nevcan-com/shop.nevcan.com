@@ -2,9 +2,9 @@
 /**
  * A full-screen hero over a 3D scene.
  *
- * - mode "product" (src/scripts/product-scene.ts): the wing system (Kevlar wing, carbon plate,
- *   harness) as a studio product shot, turning slowly; one screen, the copy (a single `.cap`)
- *   sits over it, and a label names the parts.
+ * - mode "product" (src/scripts/wing-scene.ts): the Kevlar wing, turning slowly and turned by
+ *   dragging; one screen, the copy (a single `.cap`) sits over it, and a label names the product.
+ *   Our own wing system (src/scripts/product-scene.ts) stands in if the model cannot load.
  * - mode "story" (src/scripts/net-scene.ts): the scroll story; the stage sticks while the visitor
  *   scrolls, the ghost net is rewoven into the harness, and each `.cap` in the slot takes its turn.
  *
@@ -99,31 +99,21 @@ const { mode, id } = Astro.props;
 
     if (webgl && !saveData && !story) {
       const label = hero.querySelector<HTMLElement>('.proto-label');
-      // a local design mockup may stand in for the product scene, in `astro dev` only: it lives
-      // in src/private-mockup/ (gitignored, absent from the repository and from every build)
-      const mockups = import.meta.env.DEV
-        ? import.meta.glob<{
-            createMockupScene: (c: HTMLCanvasElement, o: { animate: boolean }) => unknown;
-            label: string;
-          }>('/src/private-mockup/mockup-scene.ts')
-        : {};
-      const loadMockup = Object.values(mockups)[0];
-      if (loadMockup) {
-        loadMockup().then(({ createMockupScene, label: text }) => {
-          createMockupScene(canvas, { animate: !reduce });
-          hero.classList.add('gl');
-          const name = label?.querySelector('.proto-name');
-          if (name) name.textContent = text;
-          label?.querySelector('.proto-tag')?.replaceChildren('Local mockup');
-          label?.classList.add('on');
-        });
-      } else {
+      const own = () =>
         import('@/scripts/product-scene').then(({ createProductScene }) => {
           createProductScene(canvas, { animate: !reduce });
           hero.classList.add('gl');
           label?.classList.add('on');
         });
-      }
+      import('@/scripts/wing-scene')
+        .then(({ createWingScene, label: text }) => {
+          createWingScene(canvas, { animate: !reduce, onError: own });
+          hero.classList.add('gl');
+          const name = label?.querySelector('.proto-name');
+          if (name) name.textContent = text;
+          label?.classList.add('on');
+        })
+        .catch(own);
     }
 
     update();
