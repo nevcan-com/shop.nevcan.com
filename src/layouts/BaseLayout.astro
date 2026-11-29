@@ -433,6 +433,13 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .motto {
     color: var(--ink-muted);
   }
+  @media (max-width: 40rem) {
+    /* phones: copyright and status one above the other */
+    .site-footer .bar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
   .site-footer {
     border-top: 1px solid var(--line);
     color: var(--ink-faint);

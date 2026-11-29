@@ -8,8 +8,8 @@ export const brand = {
   tagline: 'Premium technical diving equipment',
   /** the brand's motto (Nev, 27 November 2026) */
   motto: 'From the sea, back to the sea',
-  /** private production only: nothing is sold, no orders or requests are taken */
-  status: 'Private production. Not for sale.',
+  /** private production only: nothing is sold, no orders or requests are taken (Nev, 29 November 2026) */
+  status: 'Private production. We design, develop, prototype and test.',
   /** Nev's hello@ alias (nev-docs/docs/identity.md) */
   email: 'hello@nevcan.com' as string | null,
   /** the label beside the Nev logo, as dive's "dive" */
