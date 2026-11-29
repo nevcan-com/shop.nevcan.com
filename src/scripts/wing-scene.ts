@@ -206,6 +206,19 @@ function backStrap(root: Group) {
   back.rotation.y += Math.PI;
   back.position.z = -Number(new URLSearchParams(location.search).get('bz') ?? 0.0055);
   strap.parent.add(back);
+  // the grommets: the model only finishes their front; the back ends in a coarse hexagon. A copy
+  // turned half round (about the panel's vertical axis, x = 0) gives the back the same ring.
+  let grommets: Mesh | undefined;
+  root.traverse((o) => {
+    if (o.name.startsWith('plecak_dziurki_metal') && (o as Mesh).isMesh) grommets = o as Mesh;
+  });
+  if (grommets?.parent) {
+    const turn = new Group();
+    turn.name = 'grommets_back';
+    turn.rotation.y = Math.PI;
+    turn.add(grommets.clone());
+    grommets.parent.add(turn);
+  }
 }
 
 /**
