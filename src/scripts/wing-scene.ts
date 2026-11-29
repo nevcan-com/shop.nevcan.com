@@ -9,6 +9,8 @@
  */
 import {
   ACESFilmicToneMapping,
+  Float32BufferAttribute,
+  BufferGeometry,
   Box3,
   CanvasTexture,
   DirectionalLight,
@@ -337,13 +339,169 @@ function fillZipChannel(root: Group) {
   nrm.needsUpdate = true;
 }
 
+/**
+ * A patch over what is left of the zip slit (Nev, 29 November 2026): a small, thin piece of the
+ * same fabric that follows the panel's surface, its weave aligned to the fabric beside it (UVs
+ * fitted from the panel's own vertices on the left of the slit), its edges fading out so it melts
+ * into the panel. Built after fillZipChannel. `?patch=0` leaves it out.
+ */
+function patchZipChannel(root: Group) {
+  const q = new URLSearchParams(location.search);
+  if (q.get('patch') === '0' || q.get('dent') === '0') return;
+  const [cx, cy] = (q.get('dent') ?? '-0.115,-0.036,0.04').split(',').map(Number);
+  const RX = 0.016;
+  const RY = 0.034;
+  let panel: Mesh | undefined;
+  root.traverse((o) => {
+    if (o.name.startsWith('plecak_baza_front') && (o as Mesh).isMesh) panel = o as Mesh;
+  });
+  if (!panel) return;
+  const pos = panel.geometry.attributes.position;
+  const nrm = panel.geometry.attributes.normal;
+  const uv = panel.geometry.attributes.uv;
+  // the front surface's vertices around the patch (front: the side facing +z)
+  const near: number[] = [];
+  for (let i = 0; i < pos.count; i++) {
+    const dx = pos.getX(i) - cx;
+    const dy = pos.getY(i) - cy;
+    if (Math.abs(dx) < RX * 1.6 && Math.abs(dy) < RY * 1.4 && nrm.getZ(i) > 0.2) near.push(i);
+  }
+  if (near.length < 12) return;
+  // weave alignment: fit u, v = a·x + b·y + c on the vertices left of the slit
+  const fit = (pick: (i: number) => number) => {
+    const left = near.filter((i) => pos.getX(i) < cx - 0.006);
+    let sxx = 0,
+      sxy = 0,
+      sx = 0,
+      syy = 0,
+      sy = 0,
+      n = 0,
+      sxt = 0,
+      syt = 0,
+      st = 0;
+    for (const i of left) {
+      const x = pos.getX(i),
+        y = pos.getY(i),
+        t = pick(i);
+      sxx += x * x;
+      sxy += x * y;
+      sx += x;
+      syy += y * y;
+      sy += y;
+      n++;
+      sxt += x * t;
+      syt += y * t;
+      st += t;
+    }
+    // solve the 3×3 normal equations (Cramer)
+    const m = [sxx, sxy, sx, sxy, syy, sy, sx, sy, n];
+    const det = (a: number[]) =>
+      a[0] * (a[4] * a[8] - a[5] * a[7]) -
+      a[1] * (a[3] * a[8] - a[5] * a[6]) +
+      a[2] * (a[3] * a[7] - a[4] * a[6]);
+    const d = det(m) || 1;
+    const col = (k: number, r: number[]) =>
+      m.map((v, j) => (j % 3 === k ? r[Math.floor(j / 3)] : v));
+    const r = [sxt, syt, st];
+    return [det(col(0, r)) / d, det(col(1, r)) / d, det(col(2, r)) / d];
+  };
+  const fu = fit((i) => uv.getX(i));
+  const fv = fit((i) => uv.getY(i));
+  // the patch: a grid over the ellipse, lifted onto the surface by inverse-distance weighting
+  const NX = 18;
+  const NY = 36;
+  const P: number[] = [];
+  const N: number[] = [];
+  const UV: number[] = [];
+  const C: number[] = [];
+  const index: number[] = [];
+  for (let j = 0; j <= NY; j++)
+    for (let i = 0; i <= NX; i++) {
+      const ex = (i / NX) * 2 - 1;
+      const ey = (j / NY) * 2 - 1;
+      const x = cx + ex * RX;
+      const y = cy + ey * RY;
+      let wsum = 0,
+        z = 0,
+        nx = 0,
+        ny = 0,
+        nz = 0;
+      for (const k of near) {
+        const d2 = (pos.getX(k) - x) ** 2 + (pos.getY(k) - y) ** 2 + 1e-8;
+        const w = 1 / (d2 * d2);
+        wsum += w;
+        z += pos.getZ(k) * w;
+        nx += nrm.getX(k) * w;
+        ny += nrm.getY(k) * w;
+        nz += nrm.getZ(k) * w;
+      }
+      const l = Math.hypot(nx, ny, nz) || 1;
+      const LIFT = 0.0007;
+      P.push(x + (nx / l) * LIFT, y + (ny / l) * LIFT, z / wsum + (nz / l) * LIFT);
+      N.push(nx / l, ny / l, nz / l);
+      UV.push(fu[0] * x + fu[1] * y + fu[2], fv[0] * x + fv[1] * y + fv[2]);
+      // opaque in the middle, fading to nothing at the ellipse's edge
+      const r = Math.hypot(ex, ey);
+      C.push(1, 1, 1, 1 - smoothstep((r - 0.45) / 0.5));
+    }
+  for (let j = 0; j < NY; j++)
+    for (let i = 0; i < NX; i++) {
+      const a = j * (NX + 1) + i;
+      const b = a + NX + 1;
+      index.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  const geo = new BufferGeometry();
+  geo.setAttribute('position', new Float32BufferAttribute(P, 3));
+  geo.setAttribute('normal', new Float32BufferAttribute(N, 3));
+  geo.setAttribute('uv', new Float32BufferAttribute(UV, 2));
+  geo.setAttribute('color', new Float32BufferAttribute(C, 4));
+  geo.setIndex(index);
+  const mat = (panel.material as MeshStandardMaterial).clone();
+  mat.vertexColors = true;
+  mat.transparent = true;
+  mat.depthWrite = false;
+  mat.polygonOffset = true;
+  mat.polygonOffsetFactor = -2;
+  const patch = new Mesh(geo, mat);
+  patch.name = 'zip_patch';
+  patch.renderOrder = 1;
+  panel.add(patch);
+}
+
+/**
+ * The zip teeth are one mesh for all the zips. Keep only the middle zip around the center panel
+ * (Nev, 29 November 2026): drop the triangles that sit at the corners (outside |x| ≤ 0.21,
+ * -0.15 ≤ y ≤ 0.09 in the mesh's own space, measured from its pieces).
+ */
+function keepMiddleZip(root: Group) {
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh || !o.name.startsWith('plecak_ekspres') || !mesh.geometry.index) return;
+    const g = mesh.geometry;
+    const pos = g.attributes.position;
+    const idx = g.index!.array;
+    const keep: number[] = [];
+    for (let t = 0; t < idx.length; t += 3) {
+      const a = idx[t],
+        b = idx[t + 1],
+        c = idx[t + 2];
+      const x = (pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3;
+      const y = (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3;
+      if (Math.abs(x) <= 0.21 && y >= -0.15 && y <= 0.09) keep.push(a, b, c);
+    }
+    g.setIndex(keep);
+  });
+}
+
 function rebrand(root: Group) {
   root.traverse((o) => {
-    // the H mark (its geometry, and its outline stitched into plecak_nitka), and the printed
-    // side marks: the text on the left, the logo on the right; and the zips with their slider,
-    // tape and stitching (Nev, 29 November 2026)
+    // the H mark (its geometry, and its outline stitched into plecak_nitka), the printed side
+    // marks (the text on the left, the logo on the right), and the four corner zips with their
+    // tape, stitching and sliders (Nev, 29 November 2026). The middle zip stays: its teeth
+    // (plecak_ekspres) and its slider (the Cube016_1 part of the slider mesh); Cube016 holds the
+    // corner sliders.
     if (
-      /logo_H|^plecak_nitka|^plecak_baza_napis_(lewy|prawy)|^plecak_ekspres|^plecak_lamowka_ekspresy/.test(
+      /logo_H|^plecak_nitka|^plecak_baza_napis_(lewy|prawy)|^plecak_lamowka_ekspresy|^Cube016$/.test(
         o.name,
       )
     )
@@ -457,9 +615,18 @@ export function createWingScene(
     (gltf) => {
       const root = gltf.scene;
       rebrand(root);
+      keepMiddleZip(root);
       flattenHoles(root);
       backStrap(root);
-      fillZipChannel(root);
+      // with the middle zip back, its channel holds the slider again: fillZipChannel and
+      // patchZipChannel stay available for a model without it (?zip=0)
+      if (new URLSearchParams(location.search).get('zip') === '0') {
+        root.traverse((o) => {
+          if (/^plecak_ekspres/.test(o.name)) o.visible = false;
+        });
+        fillZipChannel(root);
+        patchZipChannel(root);
+      }
       // ?debug: hand the scene to the console, for inspecting parts
       if (new URLSearchParams(location.search).has('debug'))
         Object.assign(window, {
