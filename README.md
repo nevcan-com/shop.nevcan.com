@@ -36,7 +36,7 @@ disallows crawling. Anyone with the link can open it; search engines don't list 
 
 ## Stand-ins
 
-- **Brand name:** `SU6` is a working name, not decided.
+- **Brand name:** `NEV` (since 29 November 2026; the working name was SU6).
 - **Logo:** the Nev logo with a "shop" tag (its dot in the signal red), until the brand has its
   own mark.
 
@@ -45,7 +45,7 @@ disallows crawling. Anyone with the link can open it; search engines don't list 
 - [ ] Homepage hero: the Kevlar wing is based on Halcyon's Era wing model, used with Halcyon's
       permission (29 November 2026; see CREDITS.md). Nev takes responsibility; if Halcyon asks,
       delete `public/models/wing.glb` and the hero falls back to our own scene.
-- [ ] Brand name decided (trademark and domain checked) and set in `src/data/brand.ts`
+- [ ] Brand name NEV: trademark checked (TÜRKPATENT and EU) before launch
 - [x] Every "To write" box filled (none left; the brand names no country or city)
 - [ ] Copy approved page by page
 - [ ] The brand's own logo and favicon

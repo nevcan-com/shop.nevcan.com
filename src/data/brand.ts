@@ -3,8 +3,8 @@
  * The name is a working name until nev-docs/docs/shop/decisions.md records it.
  */
 export const brand = {
-  /** working name, not decided */
-  name: 'SU6',
+  /** the brand name (Nev, 29 November 2026; SU6 before) */
+  name: 'NEV',
   tagline: 'Premium technical diving equipment',
   /** the brand's motto (Nev, 27 November 2026) */
   motto: 'From the sea, back to the sea',
