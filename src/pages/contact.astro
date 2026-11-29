@@ -3,73 +3,257 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Status from '@/components/Status.astro';
 import { brand } from '@/data/brand';
 
+/* each topic opens a mail with its own subject line, so messages arrive sorted */
 const topics = [
   {
     label: 'Divers',
     title: 'Tell us what you need',
     text: 'Ideas from divers shape our equipment. If something in your kit could work better, we want to hear about it.',
+    subject: 'An idea from a diver',
   },
   {
     label: 'Collaboration',
     title: 'Work with us',
     text: 'We are open to collaborations with manufacturers, designers, dive centers and brands that share our standards.',
+    subject: 'Collaboration',
   },
   {
     label: 'Conservation',
     title: 'Invite us to your project',
     text: 'We welcome invitations to conservation, exploration and clean-up projects, and can join as volunteer divers to support them.',
-  },
-  {
-    label: 'Orders',
-    title: 'Not taking orders',
-    text: 'Our equipment is made in small, private runs. We are not taking orders or custom requests at the moment.',
+    subject: 'Conservation project',
   },
 ];
+const mailto = (subject: string) =>
+  `mailto:${brand.email}?subject=${encodeURIComponent(`${brand.name} · ${subject}`)}`;
 ---
 
 <BaseLayout
   title="Contact"
   description={`Get in touch with ${brand.name}: ideas from divers, collaborations and conservation projects.`}
 >
-  <section>
+  <section class="intro">
     <div class="wrap">
       <p class="label">Contact</p>
       <h1>Get in touch</h1>
-      <p class="muted prose">One address for everything. We read every message.</p>
+      <p class="lead">One address for everything. We read every message.</p>
       {brand.email && (
-        <p class="email">
-          <a href={`mailto:${brand.email}`}>{brand.email}</a>
-        </p>
+        <div class="address">
+          <a class="email" href={`mailto:${brand.email}`}>
+            {brand.email}
+          </a>
+          <button class="copy" type="button" data-copy={brand.email}>
+            <span class="copy-idle">Copy</span>
+            <span class="copy-done" aria-live="polite" />
+          </button>
+        </div>
       )}
     </div>
   </section>
 
   <section>
     <div class="wrap">
-      <div class="grid">
-        {topics.map((t) => (
-          <div class="topic">
-            <p class="label">{t.label === 'Orders' ? <Status text={t.label} /> : t.label}</p>
-            <h3>{t.title}</h3>
-            <p>{t.text}</p>
-          </div>
+      <p class="label">01 / What to write about</p>
+      <ol class="topics">
+        {topics.map((t, i) => (
+          <li>
+            <a href={mailto(t.subject)}>
+              <span class="n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="label">{t.label}</span>
+              <h2>{t.title}</h2>
+              <p>{t.text}</p>
+              <span class="write">
+                Write to us <span aria-hidden="true">→</span>
+              </span>
+            </a>
+          </li>
         ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap split">
+      <div>
+        <Status text="Orders" />
+        <p class="statement">Not taking orders.</p>
       </div>
+      <p class="muted">
+        Our equipment is made in small, private runs. We are not taking orders or custom requests at
+        the moment.
+      </p>
     </div>
   </section>
 </BaseLayout>
 
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+    const done = b.querySelector<HTMLElement>('.copy-done')!;
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy ?? '');
+        done.textContent = 'Copied';
+      } catch {
+        done.textContent = 'Press ⌘C';
+      }
+      b.classList.add('is-done');
+      setTimeout(() => {
+        b.classList.remove('is-done');
+        done.textContent = '';
+      }, 1800);
+    });
+  }
+</script>
+
 <style>
+  .intro {
+    padding-block: clamp(4rem, 3rem + 6vw, 8rem);
+  }
+  .intro h1 {
+    margin-top: 1.25rem;
+    font-size: clamp(2.8rem, 2rem + 4vw, 6rem);
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+    max-width: 34rem;
+    line-height: 1.5;
+  }
+  .address {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
   .email {
+    font-size: clamp(1.8rem, 1rem + 4vw, 4.4rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    text-decoration: none;
+    background: linear-gradient(var(--signal), var(--signal)) 0 100% / 0 2px no-repeat;
+    padding-bottom: 0.15em;
+    transition: background-size 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    overflow-wrap: anywhere;
+  }
+  .email:hover,
+  .email:focus-visible {
+    background-size: 100% 2px;
+  }
+  .copy {
+    position: relative;
+    font: inherit;
     font-family: var(--font-mono);
-    font-size: var(--step-2);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 0.5rem 0.8rem;
+    cursor: pointer;
+    transition:
+      border-color 0.3s ease,
+      color 0.3s ease;
+  }
+  .copy:hover {
+    color: var(--ink);
+    border-color: var(--ink-faint);
+  }
+  .copy-done {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--signal-text);
+  }
+  .copy.is-done .copy-idle {
+    visibility: hidden;
+  }
+
+  .topics {
+    list-style: none;
     margin: 2rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
   }
-  .email a {
-    text-decoration-color: var(--signal);
-    text-underline-offset: 0.3em;
+  .topics li {
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
-  .topic h3 {
-    margin-top: 0.75rem;
+  .topics a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.75rem 1.5rem;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+  }
+  .topics a:hover {
+    background: var(--surface);
+  }
+  .n {
+    font-size: 2.6rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--ink-faint);
+    margin-bottom: 2.5rem;
+    transition: color 0.3s ease;
+  }
+  .topics a:hover .n {
+    color: var(--signal-text);
+  }
+  .topics h2 {
+    font-size: var(--step-1);
+    margin: 0.5rem 0 0.6rem;
+  }
+  .topics p {
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    margin: 0 0 2rem;
+  }
+  .write {
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .write span {
+    display: inline-block;
+    transition: transform 0.3s ease;
+  }
+  .topics a:hover .write span {
+    transform: translateX(0.3rem);
+  }
+
+  .closing {
+    padding-block: clamp(4rem, 3rem + 6vw, 8rem);
+  }
+  .split {
+    display: grid;
+    gap: 1.5rem 5rem;
+    align-items: end;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+  .split > p {
+    margin: 0;
+    max-width: 30rem;
+  }
+  .statement {
+    margin: 1.25rem 0 0;
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.6rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
   }
 </style>
