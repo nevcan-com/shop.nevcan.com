@@ -3,13 +3,37 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Status from '@/components/Status.astro';
 import SceneHero from '@/components/SceneHero.astro';
 
+/* where the work stands (Nev, 27 November 2026): the team recovers nets today; sorting,
+   recycling and products are being planned */
 const steps = [
-  ['Collection', 'Recovering ghost nets through diving and marine conservation projects.'],
-  ['Sorting and cleaning', 'Removing what is not net, and cleaning what is.'],
-  ['Separation', 'Separating the nets by the polymer they are made of.'],
-  ['Recycling', 'Turning each polymer into granules, fiber or yarn.'],
-  ['Material', 'Woven webbing, fabric or plastic.'],
-  ['Equipment', 'Harnesses, gear bags, pockets and accessories.'],
+  {
+    title: 'Collection',
+    text: 'Recovering ghost nets through diving and marine conservation projects.',
+    today: true,
+  },
+  { title: 'Sorting and cleaning', text: 'Removing what is not net, and cleaning what is.' },
+  { title: 'Separation', text: 'Separating the nets by the polymer they are made of.' },
+  { title: 'Recycling', text: 'Turning each polymer into granules, fiber or yarn.' },
+  { title: 'Material', text: 'Woven webbing, fabric or plastic.' },
+  { title: 'Equipment', text: 'Harnesses, gear bags, pockets and accessories.' },
+];
+
+const polymers = [
+  {
+    sym: 'PA6',
+    name: 'Nylon 6',
+    text: 'Common in fishing nets. It can be taken back to its raw material and spun into new yarn.',
+  },
+  {
+    sym: 'PA66',
+    name: 'Nylon 6,6',
+    text: 'Close to PA6, but processed differently, so the two are kept apart.',
+  },
+  {
+    sym: 'PE',
+    name: 'Polyethylene',
+    text: 'Lighter than water. Melted into granules, it becomes hard plastic parts.',
+  },
 ];
 ---
 
@@ -40,15 +64,44 @@ const steps = [
 
   <section>
     <div class="wrap">
-      <h2>From net to equipment</h2>
-      <ol class="steps">
-        {steps.map(([title, text], i) => (
-          <li>
-            <span class="label">0{i + 1}</span>
-            <div>
-              <h3>{title}</h3>
-              <p class="muted">{text}</p>
+      <p class="label">01 / Where we are</p>
+      <h2 class="h">Today, and what comes next</h2>
+      <ol class="state">
+        <li class="on">
+          <span class="dot" aria-hidden="true"></span>
+          <p class="label">Today</p>
+          <h3>We recover nets</h3>
+          <p class="muted">We dive to take lost nets out of the sea.</p>
+        </li>
+        <li>
+          <span class="dot" aria-hidden="true"></span>
+          <p class="label">Planning</p>
+          <h3>Sorting and recycling</h3>
+          <p class="muted">Separating the nets by polymer and turning them into material.</p>
+        </li>
+        <li>
+          <span class="dot" aria-hidden="true"></span>
+          <p class="label">Planning</p>
+          <h3>Ghost-net equipment</h3>
+          <p class="muted">Harnesses, bags and pockets made from that material.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="label">02 / The process</p>
+      <h2 class="h">From net to equipment</h2>
+      <ol class="flow">
+        {steps.map((st, i) => (
+          <li class={st.today ? 'today' : ''}>
+            <div class="flow-top">
+              <span class="n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="tag">{st.today ? 'Today' : 'Planned'}</span>
             </div>
+            <h3>{st.title}</h3>
+            <p class="muted">{st.text}</p>
           </li>
         ))}
       </ol>
@@ -56,47 +109,255 @@ const steps = [
   </section>
 
   <section>
-    <div class="wrap prose">
-      <h2>Why sorting matters</h2>
-      <p>
-        Not every net is the same plastic. Nets are made from different polymers, such as PA6, PA66
-        and PE, and each needs its own recycling process. Separating them at collection is what
-        makes the rest possible.
-      </p>
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <p class="label">03 / Why sorting matters</p>
+          <h2 class="h">Not every net is the same plastic</h2>
+        </div>
+        <p class="muted">
+          Nets are made from different polymers, and each needs its own recycling process.
+          Separating them at collection is what makes the rest possible.
+        </p>
+      </div>
+      <ul class="polymers">
+        {polymers.map((pl) => (
+          <li>
+            <div class="mesh" aria-hidden="true" />
+            <span class="sym">{pl.sym}</span>
+            <h3>{pl.name}</h3>
+            <p class="muted">{pl.text}</p>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
-  <section>
-    <div class="wrap prose">
-      <h2>Our promise</h2>
-      <p>
-        We will call a product ghost-net only when it is made from recovered nets and we can show
-        where they came from. Until then, this page describes a goal, and we will share the work as
-        it happens.
+  <section class="closing">
+    <div class="wrap">
+      <p class="label">04 / Our promise</p>
+      <p class="statement">
+        We will call a product ghost‑net only when it is made from recovered nets and we can show
+        where they came from.
+        <span>
+          Until then, this page describes a goal, and we will share the work as it happens.
+        </span>
+      </p>
+      <p class="cta">
+        <a href="/contact">Running a clean-up or conservation project? Invite us.</a>
       </p>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .steps {
+  .h {
+    margin-top: 0.75rem;
+  }
+
+  /* where we are: one line, three states */
+  .state {
     list-style: none;
-    margin: 0;
+    margin: 2.5rem 0 0;
     padding: 0;
-    border-top: 1px solid var(--line);
-  }
-  .steps li {
+    position: relative;
     display: grid;
-    grid-template-columns: 3rem 1fr;
-    gap: 1rem;
-    padding-block: 1.25rem;
+    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  @media (min-width: 52rem) {
+    .state::before {
+      content: '';
+      position: absolute;
+      top: 0.45rem;
+      left: 0.45rem;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--signal) 0 30%, var(--line) 30%);
+    }
+  }
+  .state li {
+    position: relative;
+  }
+  .dot {
+    display: block;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    border: 1px solid var(--ink-faint);
+    background: var(--bg);
+    margin-bottom: 1.5rem;
+  }
+  .state li.on .dot {
+    border-color: var(--signal);
+    background: var(--signal);
+    box-shadow: 0 0 0 6px rgb(215 50 43 / 0.15);
+  }
+  .state li.on .label {
+    color: var(--signal-text);
+  }
+  .state h3 {
+    margin: 0.5rem 0;
+  }
+
+  /* the process: six numbered steps */
+  .flow {
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+  .flow li {
+    padding: 1.5rem 1.5rem 1.75rem;
+    border-right: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
+    transition: background-color 0.3s ease;
   }
-  .steps h3 {
+  .flow li:hover {
+    background: var(--surface);
+  }
+  .flow-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2rem;
+  }
+  .n {
+    font-size: 2.6rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--ink-faint);
+  }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    border: 1px solid var(--line);
+    padding: 0.25rem 0.5rem;
+  }
+  .flow li.today .n {
+    color: var(--ink);
+  }
+  .flow li.today .tag {
+    color: var(--signal-text);
+    border-color: var(--signal);
+  }
+  .flow h3 {
     font-size: var(--step-0);
-    margin-bottom: 0.25em;
+    margin: 0 0 0.4rem;
   }
-  .steps p {
+  .flow p {
     margin: 0;
+    font-size: var(--step--1);
+  }
+
+  /* polymers */
+  .split {
+    display: grid;
+    gap: 1rem 5rem;
+    align-items: end;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+  .split p {
+    margin: 0;
+    max-width: 34rem;
+  }
+  .polymers {
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+  .polymers li {
+    position: relative;
+    overflow: hidden;
+    padding: 1.5rem 1.5rem 1.75rem;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    min-height: 16rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .mesh {
+    /* a patch of net, fading in from the corner */
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 55%;
+    aspect-ratio: 1;
+    background:
+      repeating-linear-gradient(45deg, transparent 0 13px, #3f6f66 13px 14px),
+      repeating-linear-gradient(-45deg, transparent 0 13px, #3f6f66 13px 14px);
+    opacity: 0.5;
+    mask-image: radial-gradient(circle at 100% 0, #000 25%, transparent 70%);
+    -webkit-mask-image: radial-gradient(circle at 100% 0, #000 25%, transparent 70%);
+  }
+  .sym {
+    position: relative;
+    font-size: clamp(2.6rem, 2rem + 2vw, 3.6rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .polymers h3 {
+    position: relative;
+    font-size: var(--step-0);
+    margin: auto 0 0.4rem;
+    padding-top: 2.5rem;
+  }
+  .polymers p {
+    position: relative;
+    margin: 0;
+    font-size: var(--step--1);
+  }
+
+  /* the promise */
+  .closing {
+    padding-block: clamp(5rem, 3rem + 8vw, 10rem);
+  }
+  .statement {
+    margin: 1.5rem 0 0;
+    font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.4rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    max-width: 24ch;
+    text-wrap: balance;
+  }
+  .statement::before {
+    content: '';
+    display: block;
+    width: 3rem;
+    height: 2px;
+    background: var(--signal);
+    margin-bottom: 1.5rem;
+  }
+  .statement span {
+    display: block;
+    margin-top: 1.5rem;
+    font-size: var(--step-1);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    max-width: 34rem;
+  }
+  .cta {
+    margin-top: 2.5rem;
+  }
+  .cta a {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration-color: var(--signal);
   }
 </style>
